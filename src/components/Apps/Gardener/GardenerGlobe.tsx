@@ -11,6 +11,7 @@ import type { GardenerGeoCountry } from '@/lib/gardener';
 
 interface GardenerGlobeProps {
   geo: GardenerGeoCountry[];
+  compact?: boolean;
 }
 
 interface CountryProperties {
@@ -42,7 +43,10 @@ function heatTier(weight: number, maxWeight: number): number {
   return 1;
 }
 
-export default function GardenerGlobe({ geo }: GardenerGlobeProps) {
+export default function GardenerGlobe({
+  geo,
+  compact = false,
+}: GardenerGlobeProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [rotation, setRotation] =
     useState<[number, number, number]>(DEFAULT_ROTATION);
@@ -131,6 +135,107 @@ export default function GardenerGlobe({ geo }: GardenerGlobeProps) {
     dragOriginRef.current = null;
   };
 
+  const globeVisual = (
+    <div className="gardener-globe-canvas-wrap">
+      <svg
+        viewBox={`0 0 ${SIZE} ${SIZE}`}
+        className={`gardener-globe-svg ${
+          compact ? 'gardener-globe-svg--compact' : ''
+        } ${isDragging ? 'gardener-globe-svg--dragging' : ''}`}
+        role="img"
+        aria-label="Interactive 3D orthographic choropleth globe showing modeled visitor geography"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onPointerEnter={() => setIsHoveringGlobe(true)}
+        onPointerLeave={() => {
+          setIsHoveringGlobe(false);
+          setHoveredCountryId(null);
+        }}
+      >
+        <circle
+          cx={SIZE / 2}
+          cy={SIZE / 2}
+          r={SIZE * 0.44}
+          className="gardener-globe-ocean"
+        />
+        <path d={graticulePath} className="gardener-globe-graticule" />
+        <g>
+          {countries.map((country, idx) => {
+            const id = padIsoId(country.id);
+            const d = pathGenerator(country);
+            if (!d) return null;
+            const match = geoById.get(id);
+            const tier = match ? heatTier(Number(match.weight), maxWeight) : 0;
+            const isHovered = hoveredCountryId === id && match !== undefined;
+
+            return (
+              <path
+                key={id || `country-${idx}`}
+                d={d}
+                className={`gardener-globe-country gardener-globe-tier--${tier} ${
+                  isHovered ? 'gardener-globe-country--active' : ''
+                }`}
+                onPointerEnter={() => {
+                  if (match) setHoveredCountryId(id);
+                }}
+              >
+                <title>
+                  {match
+                    ? `${match.country_name}: ${match.modeled_views.toLocaleString('en-US')} modeled views (${(Number(match.weight) * 100).toFixed(1)}%)`
+                    : country.properties?.name || 'Region'}
+                </title>
+              </path>
+            );
+          })}
+        </g>
+        <circle
+          cx={SIZE / 2}
+          cy={SIZE / 2}
+          r={SIZE * 0.44}
+          className="gardener-globe-rim"
+          pointerEvents="none"
+        />
+      </svg>
+
+      <div className="gardener-globe-scale" aria-hidden="true">
+        <span>Low</span>
+        <span className="gardener-scale-swatches">
+          <i className="gardener-globe-tier--1" />
+          <i className="gardener-globe-tier--2" />
+          <i className="gardener-globe-tier--3" />
+          <i className="gardener-globe-tier--4" />
+          <i className="gardener-globe-tier--5" />
+        </span>
+        <span>High</span>
+      </div>
+    </div>
+  );
+
+  if (compact) {
+    return (
+      <div className="gardener-globe-compact">
+        {globeVisual}
+        <div className="gardener-globe-compact-meta">
+          {activeGeo ? (
+            <span className="gardener-globe-compact-readout" aria-live="polite">
+              <strong>{activeGeo.country_name}</strong> ·{' '}
+              {(Number(activeGeo.weight) * 100).toFixed(1)}% share
+            </span>
+          ) : (
+            <span className="gardener-globe-compact-readout">
+              Drag globe to inspect
+            </span>
+          )}
+          <span className="gardener-globe-compact-hint">
+            Drag to rotate · Modeled distribution
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <section
       className="gardener-panel gardener-panel--globe"
@@ -160,84 +265,7 @@ export default function GardenerGlobe({ geo }: GardenerGlobeProps) {
       </div>
 
       <div className="gardener-globe-layout">
-        <div className="gardener-globe-canvas-wrap">
-          <svg
-            viewBox={`0 0 ${SIZE} ${SIZE}`}
-            className={`gardener-globe-svg ${
-              isDragging ? 'gardener-globe-svg--dragging' : ''
-            }`}
-            role="img"
-            aria-label="Interactive 3D orthographic choropleth globe showing modeled visitor geography"
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-            onPointerEnter={() => setIsHoveringGlobe(true)}
-            onPointerLeave={() => {
-              setIsHoveringGlobe(false);
-              setHoveredCountryId(null);
-            }}
-          >
-            <circle
-              cx={SIZE / 2}
-              cy={SIZE / 2}
-              r={SIZE * 0.44}
-              className="gardener-globe-ocean"
-            />
-            <path d={graticulePath} className="gardener-globe-graticule" />
-            <g>
-              {countries.map((country, idx) => {
-                const id = padIsoId(country.id);
-                const d = pathGenerator(country);
-                if (!d) return null;
-                const match = geoById.get(id);
-                const tier = match
-                  ? heatTier(Number(match.weight), maxWeight)
-                  : 0;
-                const isHovered =
-                  hoveredCountryId === id && match !== undefined;
-
-                return (
-                  <path
-                    key={id || `country-${idx}`}
-                    d={d}
-                    className={`gardener-globe-country gardener-globe-tier--${tier} ${
-                      isHovered ? 'gardener-globe-country--active' : ''
-                    }`}
-                    onPointerEnter={() => {
-                      if (match) setHoveredCountryId(id);
-                    }}
-                  >
-                    <title>
-                      {match
-                        ? `${match.country_name}: ${match.modeled_views.toLocaleString('en-US')} modeled views (${(Number(match.weight) * 100).toFixed(1)}%)`
-                        : country.properties?.name || 'Region'}
-                    </title>
-                  </path>
-                );
-              })}
-            </g>
-            <circle
-              cx={SIZE / 2}
-              cy={SIZE / 2}
-              r={SIZE * 0.44}
-              className="gardener-globe-rim"
-              pointerEvents="none"
-            />
-          </svg>
-
-          <div className="gardener-globe-scale" aria-hidden="true">
-            <span>Low</span>
-            <span className="gardener-scale-swatches">
-              <i className="gardener-globe-tier--1" />
-              <i className="gardener-globe-tier--2" />
-              <i className="gardener-globe-tier--3" />
-              <i className="gardener-globe-tier--4" />
-              <i className="gardener-globe-tier--5" />
-            </span>
-            <span>High</span>
-          </div>
-        </div>
+        {globeVisual}
 
         <div className="gardener-globe-sidebar">
           {activeGeo && (

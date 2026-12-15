@@ -1,8 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
-import usePrefersReducedMotion from '@/hooks/usePrefersReducedMotion';
+import { usePageviewBump } from '@/hooks/usePageviewBump';
 import type { GardenerSummary } from '@/lib/gardener';
 import { formatDuration } from '@/lib/gardener';
 
@@ -55,40 +53,11 @@ export default function KpiStrip({
   summary,
   viewsBumpToken = 0,
 }: KpiStripProps) {
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const [displayedViews, setDisplayedViews] = useState(summary.total_views);
-  const [showBump, setShowBump] = useState(false);
-
-  useEffect(() => {
-    if (viewsBumpToken <= 0 || summary.total_views <= 0) {
-      setDisplayedViews(summary.total_views);
-      return;
-    }
-
-    if (prefersReducedMotion) {
-      setDisplayedViews(summary.total_views);
-      setShowBump(true);
-      const timer = window.setTimeout(() => setShowBump(false), 1800);
-      return () => window.clearTimeout(timer);
-    }
-
-    setDisplayedViews(Math.max(0, summary.total_views - 1));
-    setShowBump(false);
-
-    const tickTimer = window.setTimeout(() => {
-      setDisplayedViews(summary.total_views);
-      setShowBump(true);
-    }, 360);
-
-    const hideTimer = window.setTimeout(() => {
-      setShowBump(false);
-    }, 2200);
-
-    return () => {
-      window.clearTimeout(tickTimer);
-      window.clearTimeout(hideTimer);
-    };
-  }, [summary.total_views, viewsBumpToken, prefersReducedMotion]);
+  const { displayedViews, showBump } = usePageviewBump(
+    summary.total_views,
+    viewsBumpToken,
+  );
+  const viewsCount = displayedViews ?? summary.total_views;
 
   const viewsDelta = formatDelta(summary.total_views, summary.prev_views);
   const sessionsDelta = formatDelta(
@@ -114,7 +83,7 @@ export default function KpiStrip({
     {
       id: 'views',
       label: 'Pageviews',
-      value: displayedViews.toLocaleString('en-US'),
+      value: viewsCount.toLocaleString('en-US'),
       deltaText: viewsDelta.text,
       deltaTone: viewsDelta.tone,
     },

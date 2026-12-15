@@ -920,6 +920,37 @@
   cursor: grabbing;
 }
 
+.gardener-globe-svg--compact {
+  max-width: 17.5rem;
+}
+
+.gardener-globe-compact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.gardener-globe-compact-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--color-fg-light);
+}
+
+.gardener-globe-compact-readout {
+  color: var(--color-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.gardener-globe-compact-readout strong {
+  color: var(--color-fg-bold);
+}
+
 .gardener-globe-ocean {
   fill: var(--color-bg-alt);
 }
