@@ -30,6 +30,10 @@ const routes: Route[] = [
     path: '/gallery',
   },
   {
+    label: 'Apps',
+    path: '/apps',
+  },
+  {
     label: 'Stats',
     path: '/stats',
     primary: false,

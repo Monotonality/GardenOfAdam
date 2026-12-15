@@ -6,6 +6,12 @@ import { faEnvelope } from '@fortawesome/free-regular-svg-icons/faEnvelope';
 
 import profile from './profile.json';
 
+export const CONTACT_EMAILS: readonly string[] = [
+  profile.email,
+  'adam@actriant.com',
+  'adam.torres@actriant.com',
+];
+
 export interface ContactItem {
   link: string;
   label: string;

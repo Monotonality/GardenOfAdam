@@ -1,0 +1,219 @@
+/* ========================================
+   APPS PAGE
+   Web apps and interactive tools index
+   ======================================== */
+
+.apps-page {
+  max-width: var(--measure-page);
+}
+
+.apps-header {
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: var(--rule-strong) solid var(--color-fg-bold);
+}
+
+.apps-header .page-subtitle {
+  margin-bottom: 0;
+}
+
+.apps-empty {
+  padding: 2rem 0;
+  border-bottom: var(--rule) solid var(--color-border);
+  max-width: var(--measure-read);
+}
+
+.apps-empty-kicker {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-fg-light);
+}
+
+.apps-empty-copy {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--color-fg);
+  text-wrap: pretty;
+}
+
+.apps-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-item {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  column-gap: 2rem;
+  padding: 1.75rem 0;
+  border-bottom: var(--rule) solid var(--color-border);
+}
+
+.app-meta {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding-top: 0.35em;
+}
+
+.app-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-fg-light);
+}
+
+.app-status-mark {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-fg-light);
+  flex-shrink: 0;
+}
+
+.app-status--live {
+  color: var(--color-signal);
+}
+
+.app-status--live .app-status-mark {
+  background: var(--color-signal-mark);
+}
+
+.app-date {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-fg-light);
+}
+
+.app-body {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.app-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+}
+
+.app-title-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  color: var(--color-fg-bold);
+  text-decoration: none;
+  background-image: none;
+  transition: color var(--duration-instant) var(--ease-out);
+}
+
+.app-title-link:hover,
+.app-title-link:focus-visible {
+  color: var(--color-accent);
+}
+
+.app-title-link:focus-visible,
+.app-repo-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
+}
+
+.app-external {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: var(--text-ui);
+  color: var(--color-fg-light);
+  transition:
+    color var(--duration-instant) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+
+.app-title-link:hover .app-external,
+.app-title-link:focus-visible .app-external,
+.app-repo-link:hover .app-external,
+.app-repo-link:focus-visible .app-external {
+  color: var(--color-accent);
+  transform: translate(1px, -1px);
+}
+
+.app-description {
+  margin: 0 0 1rem;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-fg);
+  max-width: var(--measure-read);
+}
+
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.app-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.app-repo-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-ui);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-fg-light);
+  text-decoration: none;
+  background-image: none;
+  transition: color var(--duration-instant) var(--ease-out);
+}
+
+.app-repo-link:hover,
+.app-repo-link:focus-visible {
+  color: var(--color-accent);
+}
+
+@media (max-width: 640px) {
+  .app-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .app-meta {
+    grid-column: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 0;
+  }
+
+  .app-body {
+    grid-column: 1;
+  }
+
+  .app-title {
+    font-size: var(--text-lg);
+  }
+}

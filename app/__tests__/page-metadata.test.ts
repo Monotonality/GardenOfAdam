@@ -4,6 +4,7 @@ import profile from '@/data/profile.json';
 import { getPostSlugs } from '@/lib/posts';
 import { AUTHOR_NAME, SHARE_IMAGE_PATH, SITE_URL } from '@/lib/utils';
 import { metadata as aboutMetadata } from '../about/page';
+import { metadata as appsMetadata } from '../apps/page';
 import { metadata as contactMetadata } from '../contact/page';
 import { metadata as notFoundMetadata } from '../not-found';
 import { metadata as projectsMetadata } from '../projects/page';
@@ -19,6 +20,7 @@ describe('page metadata', () => {
 
   it.each([
     ['about', aboutMetadata, `${SITE_URL}/about/`],
+    ['apps', appsMetadata, `${SITE_URL}/apps/`],
     ['contact', contactMetadata, `${SITE_URL}/contact/`],
     ['archive', projectsMetadata, `${SITE_URL}/projects/`],
     ['resume', resumeMetadata, `${SITE_URL}/resume/`],
@@ -34,6 +36,7 @@ describe('page metadata', () => {
 
   it.each([
     ['about', aboutMetadata],
+    ['apps', appsMetadata],
     ['contact', contactMetadata],
     ['archive', projectsMetadata],
     ['resume', resumeMetadata],
@@ -51,6 +54,7 @@ describe('page metadata', () => {
    */
   it.each([
     ['about', aboutMetadata],
+    ['apps', appsMetadata],
     ['contact', contactMetadata],
     ['archive', projectsMetadata],
     ['resume', resumeMetadata],
@@ -72,6 +76,7 @@ describe('page metadata', () => {
    */
   it.each([
     ['about', aboutMetadata, `${SITE_URL}/about/`],
+    ['apps', appsMetadata, `${SITE_URL}/apps/`],
     ['contact', contactMetadata, `${SITE_URL}/contact/`],
     ['archive', projectsMetadata, `${SITE_URL}/projects/`],
     ['resume', resumeMetadata, `${SITE_URL}/resume/`],

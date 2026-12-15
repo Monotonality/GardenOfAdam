@@ -1,9 +1,18 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import profile from '../../../data/profile.json';
+import { CONTACT_EMAILS } from '../../../data/contact';
 import EmailLink from '../../Contact/EmailLink';
 
-const [localPart, domain] = profile.email.split('@');
+const [firstEmail, secondEmail, thirdEmail] = CONTACT_EMAILS;
+const [firstLocal, firstDomain] = firstEmail.split('@');
+
+function visibleAddress(): string {
+  const prefix =
+    document.querySelector('.contact-email-prefix')?.textContent ?? '';
+  const domain =
+    document.querySelector('.contact-email-domain')?.textContent ?? '';
+  return `${prefix}${domain}`;
+}
 
 describe('EmailLink', () => {
   beforeEach(() => {
@@ -28,10 +37,15 @@ describe('EmailLink', () => {
     vi.useRealTimers();
   });
 
-  it('renders the email domain', () => {
+  it('types out the full first email including its domain', () => {
     render(<EmailLink />);
 
-    expect(screen.getByText(`@${domain}`)).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(firstEmail.length * 50);
+    });
+
+    expect(screen.getByText(firstLocal)).toBeInTheDocument();
+    expect(screen.getByText(`@${firstDomain}`)).toBeInTheDocument();
   });
 
   it('renders as a link element', () => {
@@ -41,30 +55,28 @@ describe('EmailLink', () => {
     expect(link).toBeInTheDocument();
   });
 
-  it('animates through messages over time', async () => {
+  it('types, deletes, and cycles through all configured emails', () => {
     render(<EmailLink />);
 
-    // Flush effects first
-    await act(async () => {
-      await Promise.resolve();
-    });
+    const seen = new Set<string>();
+    for (let elapsed = 0; elapsed < 25_000; elapsed += 50) {
+      seen.add(visibleAddress());
+      act(() => {
+        vi.advanceTimersByTime(50);
+      });
+    }
 
-    const prefix = document.querySelector('.contact-email-prefix');
-    expect(prefix?.textContent).toBe(localPart[0]);
-
-    act(() => {
-      vi.advanceTimersByTime(localPart.length * 50 + 5_000);
-    });
-
-    expect(prefix?.textContent).toBe(localPart);
+    expect(seen.has(firstEmail)).toBe(true);
+    expect(seen.has(secondEmail)).toBe(true);
+    expect(seen.has(thirdEmail)).toBe(true);
   });
 
-  it('never shows an empty prefix while the address is typing', () => {
-    render(<EmailLink loopMessage />);
+  it('never shows an empty prefix while typing or deleting', () => {
+    render(<EmailLink />);
     const prefix = () =>
       document.querySelector('.contact-email-prefix')?.textContent ?? '';
 
-    for (let elapsed = 0; elapsed < 120_000; elapsed += 50) {
+    for (let elapsed = 0; elapsed < 25_000; elapsed += 50) {
       act(() => {
         vi.advanceTimersByTime(50);
       });
@@ -73,19 +85,15 @@ describe('EmailLink', () => {
     }
   });
 
-  it('stays settled once the animation completes', () => {
-    const { container } = render(<EmailLink />);
+  it('stays settled once a non-looping animation completes', () => {
+    const { container } = render(<EmailLink loopMessage={false} />);
 
     act(() => {
-      vi.advanceTimersByTime(120_000);
+      vi.advanceTimersByTime(60_000);
     });
 
-    const settled = document.querySelector(
-      '.contact-email-prefix',
-    )?.textContent;
+    expect(visibleAddress()).toBe(thirdEmail);
 
-    // A finished animation recorded completion only in `isActive`, so RESUME's
-    // `idx < maxIdx` check passed and every mouse-out re-armed the interval.
     const wrapper = container.querySelector(
       '.contact-email-container',
     ) as HTMLElement;
@@ -96,120 +104,106 @@ describe('EmailLink', () => {
       vi.advanceTimersByTime(5_000);
     });
 
-    expect(document.querySelector('.contact-email-prefix')?.textContent).toBe(
-      settled,
-    );
+    expect(visibleAddress()).toBe(thirdEmail);
   });
 
-  it('pauses animation on mouse enter', async () => {
+  it('pauses animation on mouse enter', () => {
     render(<EmailLink />);
 
     const container = document.querySelector(
       '.contact-email-container',
     ) as HTMLElement;
 
-    // Let animation run a bit
     act(() => {
       vi.advanceTimersByTime(100);
     });
 
-    const prefixBefore = document.querySelector(
-      '.contact-email-prefix',
-    )?.textContent;
+    const addressBefore = visibleAddress();
 
-    // Pause on hover
     fireEvent.mouseEnter(container);
 
-    // Advance time
     act(() => {
       vi.advanceTimersByTime(500);
     });
 
-    const prefixAfter = document.querySelector(
-      '.contact-email-prefix',
-    )?.textContent;
-
-    // Should be the same since animation is paused
-    expect(prefixAfter).toBe(prefixBefore);
+    expect(visibleAddress()).toBe(addressBefore);
   });
 
-  it('resumes animation on mouse leave', async () => {
+  it('resumes animation on mouse leave', () => {
     render(<EmailLink />);
 
     const container = document.querySelector(
       '.contact-email-container',
     ) as HTMLElement;
 
-    // Pause
     fireEvent.mouseEnter(container);
 
     act(() => {
       vi.advanceTimersByTime(100);
     });
 
-    // Resume
+    const paused = visibleAddress();
+
     fireEvent.mouseLeave(container);
 
-    // Animation should be running again (no error)
     act(() => {
-      vi.advanceTimersByTime(100);
+      vi.advanceTimersByTime(200);
     });
 
-    expect(container).toBeInTheDocument();
+    expect(visibleAddress()).not.toBe(paused);
   });
 
-  it('generates valid mailto href for valid email prefixes', () => {
+  it('updates mailto href and accessible name to match the active email', () => {
     render(<EmailLink />);
 
-    act(() => {
-      vi.advanceTimersByTime(150);
-    });
+    const seenHrefs = new Set<string>();
+    const seenNames = new Set<string>();
 
-    const link = screen.getByRole('link');
-    expect(link.getAttribute('href')).toBe(`mailto:${profile.email}`);
-  });
+    for (let elapsed = 0; elapsed < 25_000; elapsed += 250) {
+      const link = screen.getByRole('link');
+      seenHrefs.add(link.getAttribute('href') ?? '');
+      seenNames.add(link.textContent ?? '');
+      expect(link).not.toHaveAttribute('aria-disabled');
 
-  it('keeps a working email link through the entire animation cycle', () => {
-    render(<EmailLink loopMessage />);
-
-    for (let elapsed = 0; elapsed < 60_000; elapsed += 250) {
       act(() => {
         vi.advanceTimersByTime(250);
       });
-
-      const link = screen.getByRole('link');
-      expect(link).toHaveAttribute('href', `mailto:${profile.email}`);
-      expect(link).not.toHaveAttribute('aria-disabled');
     }
-  });
 
-  it('names the link by its real destination, not the animated alias', () => {
-    render(<EmailLink />);
+    for (const email of CONTACT_EMAILS) {
+      expect(seenHrefs.has(`mailto:${email}`)).toBe(true);
+      expect(
+        [...seenNames].some((name) => name.includes(`Email ${email}`)),
+      ).toBe(true);
+    }
 
-    act(() => {
-      vi.advanceTimersByTime(50 * 200);
-    });
-
-    // The visible prefix is decorative; the accessible name stays the full address.
-    expect(
-      screen.getByRole('link', { name: `Email ${profile.email}` }),
-    ).toBeInTheDocument();
     expect(document.querySelector('.contact-email-prefix')).toHaveAttribute(
       'aria-hidden',
       'true',
     );
   });
 
-  it('loops messages when loopMessage is true', async () => {
-    render(<EmailLink loopMessage={true} />);
-
-    // Advance through all messages
-    act(() => {
-      vi.advanceTimersByTime(50 * 1000);
+  it('shows the full static primary address when reduced motion is preferred', () => {
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: vi.fn().mockImplementation((query) => ({
+        matches: query === '(prefers-reduced-motion: reduce)',
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
     });
 
-    // Component should still be active and rendering
-    const container = document.querySelector('.contact-email-container');
-    expect(container).toBeInTheDocument();
+    render(<EmailLink />);
+
+    expect(visibleAddress()).toBe(firstEmail);
+    expect(screen.getByRole('link')).toHaveAttribute(
+      'href',
+      `mailto:${firstEmail}`,
+    );
   });
 });
