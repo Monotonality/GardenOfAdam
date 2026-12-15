@@ -84,7 +84,7 @@ export default function HomeGardenerPreview() {
           <h2 id="home-gardener-title">Garden Analytics</h2>
         </div>
         <Link href="/apps/gardener/" className="home-section-link">
-          Open Gardener
+          View all
         </Link>
       </div>
 

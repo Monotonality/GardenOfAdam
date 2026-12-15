@@ -61,7 +61,7 @@ describe('HomeGardenerPreview', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: 'Garden Analytics' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open Gardener' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'View all' })).toHaveAttribute(
       'href',
       '/apps/gardener',
     );
