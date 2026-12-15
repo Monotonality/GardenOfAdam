@@ -36,6 +36,8 @@
 @import './styles/pages/resume.css';
 @import './styles/pages/writing.css';
 @import './styles/pages/gallery.css';
+@import './styles/pages/apps.css';
+@import './styles/pages/gardener.css';
 @import './styles/pages/content.css';
 
 /* Utilities & Animations */

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 
+import { getInternalAppSlugs } from '@/data/apps';
 import { getGalleryCollectionSlugs } from '@/data/gallery';
 import routes from '@/data/routes';
 import { getAllPosts } from '@/lib/posts';
@@ -20,6 +21,7 @@ const ROUTE_META: Record<
   '/resume': { changeFrequency: 'monthly', priority: 0.8 },
   '/writing': { changeFrequency: 'weekly', priority: 0.8 },
   '/gallery': { changeFrequency: 'monthly', priority: 0.7 },
+  '/apps': { changeFrequency: 'weekly', priority: 0.8 },
   '/projects': { changeFrequency: 'monthly', priority: 0.8 },
   '/stats': { changeFrequency: 'weekly', priority: 0.5 },
   '/contact': { changeFrequency: 'yearly', priority: 0.5 },
@@ -60,5 +62,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }),
   );
 
-  return [...staticEntries, ...postEntries, ...galleryEntries];
+  const appEntries: MetadataRoute.Sitemap = getInternalAppSlugs().map(
+    (slug) => ({
+      url: `${SITE_URL}/apps/${slug}/`,
+      changeFrequency: 'monthly',
+      priority: 0.65,
+    }),
+  );
+
+  return [...staticEntries, ...postEntries, ...galleryEntries, ...appEntries];
 }

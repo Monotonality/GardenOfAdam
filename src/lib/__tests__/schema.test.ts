@@ -10,6 +10,7 @@ import {
   breadcrumbNode,
   buildGraph,
   collectionPageNode,
+  contactPageNode,
   HOME_URL,
   PERSON_ID,
   personNode,
@@ -229,6 +230,17 @@ describe('webPageNode', () => {
     expect(node['@type']).toBe('WebPage');
     expect(node['@id']).toBe(`${url}#webpage`);
     expect((node.isPartOf as Record<string, unknown>)['@id']).toBe(WEBSITE_ID);
+  });
+});
+
+describe('contactPageNode', () => {
+  it('is a ContactPage linked to the site and the Person', () => {
+    const url = `${SITE_URL}/contact/`;
+    const node = contactPageNode({ url, name: 'Contact' });
+    expect(node['@type']).toBe('ContactPage');
+    expect(node['@id']).toBe(`${url}#webpage`);
+    expect((node.isPartOf as Record<string, unknown>)['@id']).toBe(WEBSITE_ID);
+    expect((node.mainEntity as Record<string, unknown>)['@id']).toBe(PERSON_ID);
   });
 });
 

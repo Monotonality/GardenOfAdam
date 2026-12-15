@@ -9,11 +9,7 @@ export default function ThemeToggle() {
 
   useEffect(() => {
     const stored = window.localStorage.getItem('theme');
-    if (stored === 'light' || stored === 'dark') {
-      setIsDark(stored === 'dark');
-    } else {
-      setIsDark(window.matchMedia('(prefers-color-scheme: dark)').matches);
-    }
+    setIsDark(stored === 'dark');
   }, []);
 
   useEffect(() => {

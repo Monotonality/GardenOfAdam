@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 
 import { SiteSchema } from '@/components/Schema';
+import GardenerTracker from '@/components/Template/GardenerTracker';
 import GoogleAnalytics from '@/components/Template/GoogleAnalytics';
 import Navigation from '@/components/Template/Navigation';
 import { MAIN_CONTENT_ID } from '@/components/Template/PageWrapper';
@@ -81,7 +82,7 @@ export default function RootLayout({
       <head>
         {/* CSP-safe theme initialization - prevents flash on load */}
         <Script id="theme-init" strategy="beforeInteractive">
-          {`(function(){try{var t=window.localStorage.getItem('theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t)}else if(window.matchMedia('(prefers-color-scheme:dark)').matches){document.documentElement.setAttribute('data-theme','dark')}else{document.documentElement.setAttribute('data-theme','light')}}catch(e){}})();`}
+          {`(function(){try{var t=window.localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}})();`}
         </Script>
         <SiteSchema />
       </head>
@@ -98,6 +99,7 @@ export default function RootLayout({
           {children}
         </div>
         <GoogleAnalytics />
+        <GardenerTracker />
       </body>
     </html>
   );

@@ -2,19 +2,27 @@
 
 import { useEffect, useReducer, useRef } from 'react';
 
-import profile from '@/data/profile.json';
+import { CONTACT_EMAILS } from '@/data/contact';
 import usePrefersReducedMotion from '@/hooks/usePrefersReducedMotion';
 
 // Animation timing constants
 const ANIMATION_TICK_MS = 50; // Tick length in milliseconds
-const HOLD_TICKS_AFTER_MESSAGE = 50; // Ticks to wait after message completes
+const HOLD_TICKS_AFTER_MESSAGE = 40; // Ticks to pause on each completed email
 
-/** The address the link always resolves to, whatever the animation shows. */
-const CONTACT_ADDRESS = profile.email;
-const [CONTACT_LOCAL_PART, CONTACT_DOMAIN] = CONTACT_ADDRESS.split('@');
+interface EmailEntry {
+  address: string;
+  local: string;
+  domain: string;
+}
 
-/** Only the real local-part is typed; the mailto target never changes. */
-const messages = [CONTACT_LOCAL_PART];
+const EMAIL_ENTRIES: EmailEntry[] = CONTACT_EMAILS.map((address) => {
+  const [local, domain] = address.split('@');
+  return {
+    address,
+    local,
+    domain: `@${domain}`,
+  };
+});
 
 function useInterval(callback: () => void, delay: number | null) {
   const savedCallback = useRef<() => void>(callback);
@@ -31,10 +39,13 @@ function useInterval(callback: () => void, delay: number | null) {
   }, [delay]);
 }
 
+type AnimationPhase = 'typing' | 'holding' | 'deleting';
+
 interface AnimationState {
   idx: number;
-  message: string;
   char: number;
+  holdTicks: number;
+  phase: AnimationPhase;
   isActive: boolean;
 }
 
@@ -44,18 +55,17 @@ type AnimationAction =
   | { type: 'RESUME'; maxIdx: number };
 
 /**
- * The opening frame of a message.
+ * The opening frame of an email entry.
  *
- * Advancing used to reset to zero characters, so `message` was `''` for one
- * tick at every boundary — and the render fell back to the static address,
- * flashing it fifteen times a cycle. A message now begins already showing its
- * first character, so the prefix is never empty mid-animation.
+ * Begins already showing its first character so the prefix is never empty
+ * mid-animation, even while transitioning between addresses.
  */
 function startOf(idx: number): AnimationState {
   return {
     idx,
-    message: messages[idx].slice(0, 1),
-    char: 2,
+    char: 1,
+    holdTicks: 0,
+    phase: 'typing',
     isActive: true,
   };
 }
@@ -66,34 +76,61 @@ function animationReducer(
 ): AnimationState {
   switch (action.type) {
     case 'TICK': {
-      if (state.idx >= messages.length) {
+      if (!state.isActive || state.idx >= EMAIL_ENTRIES.length) {
         return state;
       }
 
-      const finished = state.char - action.hold >= messages[state.idx].length;
+      const entry = EMAIL_ENTRIES[state.idx];
+      const fullLength = entry.address.length;
 
-      if (!finished) {
+      if (state.phase === 'typing') {
+        if (state.char < fullLength) {
+          return {
+            ...state,
+            char: state.char + 1,
+          };
+        }
+
+        if (!action.loopMessage && state.idx === EMAIL_ENTRIES.length - 1) {
+          // Completion is recorded in `idx`, not only in `isActive`, so a
+          // finished non-looping animation does not re-arm on mouse-out.
+          return {
+            ...state,
+            idx: EMAIL_ENTRIES.length,
+            isActive: false,
+          };
+        }
+
         return {
           ...state,
-          message: messages[state.idx].slice(0, state.char),
-          char: state.char + 1,
-          isActive: true,
+          phase: 'holding',
+          holdTicks: 0,
         };
       }
 
-      const nextIdx = state.idx + 1;
-
-      if (nextIdx === messages.length) {
-        if (action.loopMessage) {
-          return startOf(0);
+      if (state.phase === 'holding') {
+        if (state.holdTicks + 1 < action.hold) {
+          return {
+            ...state,
+            holdTicks: state.holdTicks + 1,
+          };
         }
 
-        // Completion is recorded in `idx`, not only in `isActive`. Leaving it
-        // on the last message meant RESUME's `idx < maxIdx` test passed, so a
-        // finished animation re-armed its interval on every mouse-out.
-        return { ...state, idx: messages.length, isActive: false };
+        return {
+          ...state,
+          phase: 'deleting',
+        };
       }
 
+      // Deleting phase: backspace back to the first character, then start the next email.
+      if (state.char > 1) {
+        return {
+          ...state,
+          char: state.char - 1,
+        };
+      }
+
+      const nextIdx = (state.idx + 1) % EMAIL_ENTRIES.length;
       return startOf(nextIdx);
     }
     case 'PAUSE':
@@ -112,14 +149,14 @@ interface EmailLinkProps {
   loopMessage?: boolean;
 }
 
-export default function EmailLink({ loopMessage = false }: EmailLinkProps) {
+export default function EmailLink({ loopMessage = true }: EmailLinkProps) {
   const reducedMotion = usePrefersReducedMotion();
 
   const [state, dispatch] = useReducer(animationReducer, undefined, () =>
     startOf(0),
   );
 
-  // If user prefers reduced motion, show static email immediately
+  // If user prefers reduced motion, show static primary email immediately
   useEffect(() => {
     if (reducedMotion) {
       dispatch({ type: 'PAUSE' });
@@ -133,14 +170,27 @@ export default function EmailLink({ loopMessage = false }: EmailLinkProps) {
     state.isActive && !reducedMotion ? ANIMATION_TICK_MS : null,
   );
 
-  // The reducer never yields an empty prefix, so the only reason to override
-  // it is reduced motion, where the real address should simply stand.
-  const displayMessage = reducedMotion ? CONTACT_LOCAL_PART : state.message;
+  const activeEntry =
+    reducedMotion || state.idx >= EMAIL_ENTRIES.length
+      ? EMAIL_ENTRIES[
+          reducedMotion ? 0 : Math.min(state.idx, EMAIL_ENTRIES.length - 1)
+        ]
+      : EMAIL_ENTRIES[state.idx];
+
+  const visibleChars = reducedMotion ? activeEntry.address.length : state.char;
+  const displayLocal = activeEntry.address.slice(
+    0,
+    Math.min(visibleChars, activeEntry.local.length),
+  );
+  const displayDomain =
+    visibleChars > activeEntry.local.length
+      ? activeEntry.address.slice(activeEntry.local.length, visibleChars)
+      : '';
 
   const handlePause = () => dispatch({ type: 'PAUSE' });
   const handleResume = () => {
     if (!reducedMotion) {
-      dispatch({ type: 'RESUME', maxIdx: messages.length });
+      dispatch({ type: 'RESUME', maxIdx: EMAIL_ENTRIES.length });
     }
   };
 
@@ -150,21 +200,21 @@ export default function EmailLink({ loopMessage = false }: EmailLinkProps) {
       onMouseEnter={handlePause}
       onMouseLeave={handleResume}
     >
-      {/* Always a real link to a real address; the typewriter only reveals
-          the local part character by character. */}
       <a
-        href={`mailto:${CONTACT_ADDRESS}`}
+        href={`mailto:${activeEntry.address}`}
         className="contact-email-link"
         onFocus={handlePause}
         onBlur={handleResume}
       >
-        <span className="sr-only">Email {CONTACT_ADDRESS}</span>
+        <span className="sr-only">Email {activeEntry.address}</span>
         <span className="contact-email-prefix" aria-hidden="true">
-          {displayMessage}
+          {displayLocal}
         </span>
-        <span className="contact-email-domain" aria-hidden="true">
-          @{CONTACT_DOMAIN}
-        </span>
+        {displayDomain && (
+          <span className="contact-email-domain" aria-hidden="true">
+            {displayDomain}
+          </span>
+        )}
       </a>
     </div>
   );
