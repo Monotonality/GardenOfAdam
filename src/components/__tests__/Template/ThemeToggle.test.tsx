@@ -26,14 +26,15 @@ describe('ThemeToggle', () => {
     });
   });
 
-  it('uses dark mode when system prefers dark', async () => {
+  it('defaults to light mode when no preference is stored, even if system prefers dark', async () => {
     render(<ThemeToggle />);
 
     await waitFor(() => {
       expect(screen.getByRole('button')).toHaveAttribute(
         'aria-label',
-        'Switch to light mode',
+        'Switch to dark mode',
       );
+      expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     });
   });
 

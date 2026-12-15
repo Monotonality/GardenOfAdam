@@ -16,7 +16,6 @@ import ScrollDepthFunnel from './ScrollDepthFunnel';
 import TimeseriesChart from './TimeseriesChart';
 import TopPagesTable from './TopPagesTable';
 import TrafficSourcesChart from './TrafficSourcesChart';
-import UnderTheHoodDrawer from './UnderTheHoodDrawer';
 
 const DATE_WINDOWS: { value: DateWindowOption; label: string }[] = [
   { value: 1, label: '24h' },
@@ -26,7 +25,7 @@ const DATE_WINDOWS: { value: DateWindowOption; label: string }[] = [
 ];
 
 const INITIAL_FILTERS: GardenerFilters = {
-  days: 30,
+  days: 0,
   path: null,
   source: null,
   focusDate: null,
@@ -37,7 +36,6 @@ export default function GardenerDashboard() {
   const [data, setData] = useState<GardenerDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -91,17 +89,13 @@ export default function GardenerDashboard() {
     <section className="gardener-page">
       <header className="gardener-header">
         <div className="gardener-header-copy">
-          <div className="gardener-title-row">
-            <h1 className="page-title">Gardener</h1>
-            <span className="gardener-live-badge">
-              <span className="gardener-live-dot" aria-hidden="true" />
-              First-party telemetry
-            </span>
-          </div>
+          <p className="gardener-app-kicker">Gardener</p>
+          <h1 className="page-title gardener-headline">
+            I understand how to build data systems, and here&apos;s some proof.
+          </h1>
           <p className="page-subtitle">
-            Privacy-first web analytics for gardenofadam.com—tracking engaged
-            time, scroll-depth retention, attribution, and interactive
-            drilldowns.
+            Engaged time, scroll-depth retention, referrer attribution, and
+            interactive drilldowns for gardenofadam.com.
           </p>
         </div>
 
@@ -129,15 +123,6 @@ export default function GardenerDashboard() {
               );
             })}
           </div>
-
-          <button
-            type="button"
-            className="gardener-hood-btn"
-            aria-expanded={drawerOpen}
-            onClick={() => setDrawerOpen(true)}
-          >
-            Under the hood
-          </button>
         </div>
       </header>
 
@@ -209,15 +194,22 @@ export default function GardenerDashboard() {
         >
           <KpiStrip summary={data.summary} />
 
-          <TimeseriesChart
-            points={data.timeseries}
-            granularity={data.granularity}
-            focusDate={filters.focusDate}
-            onSelectDate={(date) => setFocusDate(date)}
-            onClearDate={() => setFocusDate(null)}
-          />
+          <div className="gardener-row-primary">
+            <TimeseriesChart
+              points={data.timeseries}
+              granularity={data.granularity}
+              focusDate={filters.focusDate}
+              onSelectDate={(date) => setFocusDate(date)}
+              onClearDate={() => setFocusDate(null)}
+            />
+            <TopPagesTable
+              pages={data.top_pages}
+              selectedPath={filters.path}
+              onSelectPath={setPath}
+            />
+          </div>
 
-          <div className="gardener-two-col">
+          <div className="gardener-row-analytics">
             <TrafficSourcesChart
               sources={data.sources}
               sourceDetails={data.source_details}
@@ -228,25 +220,12 @@ export default function GardenerDashboard() {
               funnel={data.scroll_funnel}
               activePath={filters.path}
             />
-          </div>
-
-          <div className="gardener-two-col gardener-two-col--asym">
-            <TopPagesTable
-              pages={data.top_pages}
-              selectedPath={filters.path}
-              onSelectPath={setPath}
-            />
             <GardenerGlobe geo={data.geo} />
           </div>
 
           <AudienceBreakdown audience={data.audience} />
         </div>
       ) : null}
-
-      <UnderTheHoodDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-      />
     </section>
   );
 }

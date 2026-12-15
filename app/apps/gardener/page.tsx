@@ -18,7 +18,7 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function GardenerPage() {
   return (
-    <PageWrapper>
+    <PageWrapper mainClassName="page-main--gardener">
       <SchemaGraph
         nodes={[
           webPageNode({

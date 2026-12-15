@@ -71,19 +71,35 @@ const MOCK_DASHBOARD: GardenerDashboardData = {
   top_pages: [
     {
       path: '/',
-      views: 360,
-      unique_sessions: 280,
+      views: 368,
+      unique_sessions: 297,
       avg_engaged_seconds: 38,
-      avg_scroll_pct: 61,
-      share_pct: 32.4,
+      avg_scroll_pct: 62,
+      share_pct: 33.2,
     },
     {
-      path: '/writing/codex-agent-workflow-product/',
-      views: 155,
-      unique_sessions: 130,
-      avg_engaged_seconds: 158,
-      avg_scroll_pct: 79,
-      share_pct: 14.0,
+      path: '/resume/',
+      views: 219,
+      unique_sessions: 187,
+      avg_engaged_seconds: 106,
+      avg_scroll_pct: 78,
+      share_pct: 19.7,
+    },
+    {
+      path: '/about/',
+      views: 187,
+      unique_sessions: 165,
+      avg_engaged_seconds: 77,
+      avg_scroll_pct: 80,
+      share_pct: 16.8,
+    },
+    {
+      path: '/writing/',
+      views: 42,
+      unique_sessions: 35,
+      avg_engaged_seconds: 40,
+      avg_scroll_pct: 55,
+      share_pct: 3.8,
     },
   ],
   audience: {
@@ -143,8 +159,14 @@ describe('GardenerDashboard', () => {
     });
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Gardener' }),
+      screen.getByRole('heading', {
+        level: 1,
+        name: "I understand how to build data systems, and here's some proof.",
+      }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/First-party telemetry/i),
+    ).not.toBeInTheDocument();
     expect(screen.getByText('1m 30s')).toBeInTheDocument();
     expect(screen.getByText('45.6%')).toBeInTheDocument();
     expect(
@@ -153,6 +175,17 @@ describe('GardenerDashboard', () => {
       }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/is_seed/i)).not.toBeInTheDocument();
+    expect(fetchSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ days: 0, focusDate: null }),
+      expect.any(AbortSignal),
+    );
+    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(
+      screen.queryByRole('button', { name: 'Under the hood' }),
+    ).not.toBeInTheDocument();
 
     // Switch window to 7d
     fireEvent.click(screen.getByRole('button', { name: '7d' }));
@@ -163,16 +196,26 @@ describe('GardenerDashboard', () => {
       );
     });
 
+    // Top Pages caps display at top 3 routes (Home, Resume, About)
+    expect(
+      screen.getByRole('button', { name: 'Home (/)' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Resume (/resume/)' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'About (/about/)' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Writing/i }),
+    ).not.toBeInTheDocument();
+
     // Click a Top Pages route to drill down
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: '/writing/codex-agent-workflow-product/',
-      }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Resume (/resume/)' }));
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenLastCalledWith(
         expect.objectContaining({
-          path: '/writing/codex-agent-workflow-product/',
+          path: '/resume/',
         }),
         expect.any(AbortSignal),
       );
@@ -186,21 +229,5 @@ describe('GardenerDashboard', () => {
         expect.any(AbortSignal),
       );
     });
-
-    // Open Under the Hood drawer and switch tabs
-    fireEvent.click(screen.getByRole('button', { name: 'Under the hood' }));
-    expect(
-      screen.getByRole('dialog', { name: 'Under the Hood' }),
-    ).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('tab', { name: 'SQL & RPCs' }));
-    expect(
-      screen.getByText(/CREATE SCHEMA IF NOT EXISTS gardener/),
-    ).toBeInTheDocument();
-
-    fireEvent.keyDown(window, { key: 'Escape' });
-    expect(
-      screen.queryByRole('dialog', { name: 'Under the Hood' }),
-    ).not.toBeInTheDocument();
   });
 });
