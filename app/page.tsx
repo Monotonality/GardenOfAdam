@@ -10,7 +10,7 @@ import { HOME_URL, profilePageNode } from '@/lib/schema';
 import { AUTHOR_NAME, formatDate, SITE_URL } from '@/lib/utils';
 import { getWritingItems } from '@/lib/writing';
 
-const HOME_TITLE = `${AUTHOR_NAME} — AI & Analytics, Actriant & daRSVP`;
+const HOME_TITLE = `${AUTHOR_NAME}: Data & AI`;
 const HOME_DESCRIPTION =
   'Adam Torres is an AI & Analytics student at UT Dallas, consultant at Actriant, and creator of daRSVP—building software, research, and tools.';
 
