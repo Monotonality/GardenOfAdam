@@ -6,12 +6,21 @@ import type { WebApp } from '@/data/apps';
 import AppsPage from '../apps/page';
 
 describe('apps page', () => {
-  it('renders an empty state when no apps are connected yet', () => {
+  it('renders connected apps including Gardener', () => {
     render(<AppsPage />);
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Apps' }),
     ).toBeInTheDocument();
+
+    const gardenerLink = screen.getByRole('link', { name: 'Gardener' });
+    expect(gardenerLink).toHaveAttribute('href', '/apps/gardener');
+    expect(screen.getByText('Live')).toBeInTheDocument();
+  });
+
+  it('renders an empty state when passed zero apps', () => {
+    render(<AppList apps={[]} />);
+
     expect(screen.getByText('Nothing connected yet')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'archive' })).toHaveAttribute(
       'href',

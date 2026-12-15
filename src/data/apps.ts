@@ -23,7 +23,20 @@ export interface WebApp {
  * Pure client-side tools can live directly under `app/apps/<slug>/page.tsx`;
  * full-stack apps hosted elsewhere can link out with `isExternal: true`.
  */
-const apps: WebApp[] = [];
+const apps: WebApp[] = [
+  {
+    slug: 'gardener',
+    title: 'Gardener',
+    description:
+      'First-party web analytics workbench for gardenofadam.com—tracking engaged time, scroll-depth retention funnels, referrer attribution, date/route drilldowns, and a draggable 3D choropleth globe backed by Supabase Postgres RPCs.',
+    status: 'live',
+    url: '/apps/gardener/',
+    isExternal: false,
+    stack: ['Next.js', 'TypeScript', 'Supabase', 'Postgres RPC', 'd3-geo'],
+    repoUrl: 'https://github.com/Monotonality/GardenOfAdam',
+    date: '2026-12-15',
+  },
+];
 
 export function getApps(): WebApp[] {
   return [...apps]

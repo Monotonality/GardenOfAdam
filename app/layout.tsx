@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 
 import { SiteSchema } from '@/components/Schema';
+import GardenerTracker from '@/components/Template/GardenerTracker';
 import GoogleAnalytics from '@/components/Template/GoogleAnalytics';
 import Navigation from '@/components/Template/Navigation';
 import { MAIN_CONTENT_ID } from '@/components/Template/PageWrapper';
@@ -98,6 +99,7 @@ export default function RootLayout({
           {children}
         </div>
         <GoogleAnalytics />
+        <GardenerTracker />
       </body>
     </html>
   );
