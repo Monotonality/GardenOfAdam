@@ -8,6 +8,7 @@ import { metadata as gardenerMetadata } from '../apps/gardener/page';
 import { metadata as appsMetadata } from '../apps/page';
 import { metadata as contactMetadata } from '../contact/page';
 import { metadata as notFoundMetadata } from '../not-found';
+import { metadata as homeMetadata } from '../page';
 import { metadata as projectsMetadata } from '../projects/page';
 import { metadata as resumeMetadata } from '../resume/page';
 import { metadata as statsMetadata } from '../stats/page';
@@ -17,6 +18,12 @@ import { metadata as writingMetadata } from '../writing/page';
 describe('page metadata', () => {
   it('builds the contact description from the shared profile email', () => {
     expect(contactMetadata.description).toContain(profile.email);
+  });
+
+  it('sets the homepage tab title without an em dash', () => {
+    expect(homeMetadata.title).toEqual({
+      absolute: `${AUTHOR_NAME}: Data & AI`,
+    });
   });
 
   it.each([
