@@ -15,7 +15,7 @@ import { AUTHOR_NAME } from '@/lib/utils';
 
 const PROJECTS_URL = `${SITE_URL}/projects/`;
 
-const PROJECTS_DESCRIPTION = `Early projects and experiments from ${AUTHOR_NAME} (2015 and earlier).`;
+const PROJECTS_DESCRIPTION = `Archived student projects, hackathon builds, and early machine learning experiments by ${AUTHOR_NAME} from 2015 and earlier.`;
 
 export const metadata: Metadata = createPageMetadata({
   title: 'Archive',

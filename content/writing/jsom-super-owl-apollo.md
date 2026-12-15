@@ -2,9 +2,8 @@
 title: 'Super OWL, Apollo, and student leadership at JSOM'
 date: '2026-04-17'
 description: >-
-  Receiving the Dean's Council Super OWL at the 2026 OWLIE Awards, and what a
-  year as Head of Finance for the Undergraduate Dean's Council taught me about
-  advocacy, operations, and building Apollo.
+  Receiving the 2026 Dean's Council Super OWL award at JSOM, and lessons from
+  serving as Head of Finance and building the Apollo operations platform.
 ---
 
 On April 8, 2026, the Naveen Jindal School of Management hosted its annual [OWLIE Awards](https://jindal.utdallas.edu/blog/congratulations-owlies-here-are-the-2026-winners/)—Outstanding, Worthy Leaders, Involved Exceptionally—in the Davidson Auditorium. I am honored that JSOM recognized my work with the undergraduate **Dean's Council Super OWL** award, alongside Sindhuja Jamisetty.

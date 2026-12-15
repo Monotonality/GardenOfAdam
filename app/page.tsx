@@ -4,20 +4,31 @@ import Link from 'next/link';
 import { SchemaGraph } from '@/components/Schema';
 import Hero from '@/components/Template/Hero';
 import PageWrapper from '@/components/Template/PageWrapper';
+import { sharedOpenGraph, sharedTwitter } from '@/lib/metadata';
 import { HOME_URL, profilePageNode } from '@/lib/schema';
-import {
-  AUTHOR_NAME,
-  formatDate,
-  SITE_DESCRIPTION,
-  SITE_URL,
-} from '@/lib/utils';
+import { AUTHOR_NAME, formatDate, SITE_URL } from '@/lib/utils';
 import { getWritingItems } from '@/lib/writing';
 
+const HOME_TITLE = `${AUTHOR_NAME} — AI & Analytics, Actriant & daRSVP`;
+const HOME_DESCRIPTION =
+  'Adam Torres is an AI & Analytics student at UT Dallas, consultant at Actriant, and creator of daRSVP—building software, research, and tools.';
+
 export const metadata: Metadata = {
-  description: SITE_DESCRIPTION,
-  // The homepage builds its openGraph in the root layout, so it only needs
-  // the canonical here. `trailingSlash: true` makes `/` the canonical form.
+  title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/` },
+  openGraph: {
+    ...sharedOpenGraph,
+    type: 'website',
+    url: `${SITE_URL}/`,
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+  },
+  twitter: {
+    ...sharedTwitter,
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+  },
 };
 
 export default function HomePage() {

@@ -1,4 +1,4 @@
-import contact from '@/data/contact';
+import contact, { CONTACT_EMAILS } from '@/data/contact';
 import degrees from '@/data/resume/degrees';
 import work from '@/data/resume/work';
 import type { Post } from '@/lib/posts';
@@ -34,7 +34,7 @@ export const HOME_URL = `${SITE_URL}/`;
 
 // Shared so the /writing metadata and the Blog node stay in sync.
 export const WRITING_DESCRIPTION =
-  'Articles on AI security, LLM red teaming, and trust & safety.';
+  'Essays and articles by Adam Torres on artificial intelligence, software engineering, student leadership, daRSVP, Apollo, and A.A.I.R. Labs.';
 
 type SchemaNode = Record<string, unknown>;
 
@@ -62,9 +62,6 @@ export function personNode(): SchemaNode {
     .filter((item) => !item.link.startsWith('mailto:'))
     .map((item) => item.link);
 
-  const emailItem = contact.find((item) => item.link.startsWith('mailto:'));
-  const email = emailItem?.link.replace('mailto:', '');
-
   const currentJob = work[0];
 
   const [givenName, ...familyParts] = AUTHOR_NAME.split(' ');
@@ -87,7 +84,14 @@ export function personNode(): SchemaNode {
     },
     description: SITE_DESCRIPTION,
     jobTitle: currentJob.position,
-    ...(email && { email }),
+    email: [...CONTACT_EMAILS],
+    knowsAbout: [
+      'Artificial Intelligence',
+      'Data Analytics',
+      'Software Engineering',
+      'Financial Research',
+      'Machine Learning',
+    ],
     sameAs: socialLinks,
     worksFor: {
       '@type': 'Organization',
@@ -194,6 +198,14 @@ export function collectionPageNode(options: PageNodeOptions): SchemaNode {
 /** A plain WebPage, used for individual article pages. */
 export function webPageNode(options: PageNodeOptions): SchemaNode {
   return baseWebPage('WebPage', options);
+}
+
+/** A ContactPage linked to the site and the Person. */
+export function contactPageNode(options: PageNodeOptions): SchemaNode {
+  return {
+    ...baseWebPage('ContactPage', options),
+    mainEntity: personRef(),
+  };
 }
 
 /**
