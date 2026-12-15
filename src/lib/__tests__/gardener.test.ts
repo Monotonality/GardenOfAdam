@@ -80,8 +80,17 @@ describe('gardener telemetry utilities', () => {
     expect(isLocalOrPrivateHost('www.gardenofadam.com')).toBe(false);
   });
 
-  it('respects Do Not Track and opt-out flags', () => {
+  it('allows standard browser traffic on localhost and blocks DNT, opt-out, and bots', () => {
+    const origUa = navigator.userAgent;
     const origDnt = navigator.doNotTrack;
+
+    Object.defineProperty(navigator, 'userAgent', {
+      configurable: true,
+      value:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/125.0.0.0 Safari/537.36',
+    });
+    expect(isTrackingAllowed()).toBe(true);
+
     Object.defineProperty(navigator, 'doNotTrack', {
       configurable: true,
       value: '1',
@@ -93,6 +102,13 @@ describe('gardener telemetry utilities', () => {
     });
 
     window.localStorage.setItem('gardener:opt-out', 'true');
+    expect(isTrackingAllowed()).toBe(false);
+
+    window.localStorage.clear();
+    Object.defineProperty(navigator, 'userAgent', {
+      configurable: true,
+      value: origUa,
+    });
     expect(isTrackingAllowed()).toBe(false);
   });
 

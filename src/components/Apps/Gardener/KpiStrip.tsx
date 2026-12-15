@@ -1,8 +1,14 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
+import usePrefersReducedMotion from '@/hooks/usePrefersReducedMotion';
 import type { GardenerSummary } from '@/lib/gardener';
 import { formatDuration } from '@/lib/gardener';
 
 interface KpiStripProps {
   summary: GardenerSummary;
+  viewsBumpToken?: number;
 }
 
 interface KpiCardConfig {
@@ -45,7 +51,45 @@ function formatDelta(
   };
 }
 
-export default function KpiStrip({ summary }: KpiStripProps) {
+export default function KpiStrip({
+  summary,
+  viewsBumpToken = 0,
+}: KpiStripProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const [displayedViews, setDisplayedViews] = useState(summary.total_views);
+  const [showBump, setShowBump] = useState(false);
+
+  useEffect(() => {
+    if (viewsBumpToken <= 0 || summary.total_views <= 0) {
+      setDisplayedViews(summary.total_views);
+      return;
+    }
+
+    if (prefersReducedMotion) {
+      setDisplayedViews(summary.total_views);
+      setShowBump(true);
+      const timer = window.setTimeout(() => setShowBump(false), 1800);
+      return () => window.clearTimeout(timer);
+    }
+
+    setDisplayedViews(Math.max(0, summary.total_views - 1));
+    setShowBump(false);
+
+    const tickTimer = window.setTimeout(() => {
+      setDisplayedViews(summary.total_views);
+      setShowBump(true);
+    }, 360);
+
+    const hideTimer = window.setTimeout(() => {
+      setShowBump(false);
+    }, 2200);
+
+    return () => {
+      window.clearTimeout(tickTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, [summary.total_views, viewsBumpToken, prefersReducedMotion]);
+
   const viewsDelta = formatDelta(summary.total_views, summary.prev_views);
   const sessionsDelta = formatDelta(
     summary.unique_sessions,
@@ -70,7 +114,7 @@ export default function KpiStrip({ summary }: KpiStripProps) {
     {
       id: 'views',
       label: 'Pageviews',
-      value: summary.total_views.toLocaleString('en-US'),
+      value: displayedViews.toLocaleString('en-US'),
       deltaText: viewsDelta.text,
       deltaTone: viewsDelta.tone,
     },
@@ -109,7 +153,22 @@ export default function KpiStrip({ summary }: KpiStripProps) {
       {cards.map((card) => (
         <div key={card.id} className="gardener-kpi-card">
           <span className="gardener-kpi-label">{card.label}</span>
-          <span className="gardener-kpi-value">{card.value}</span>
+          <div className="gardener-kpi-value-row">
+            <span
+              className={`gardener-kpi-value ${
+                card.id === 'views' && showBump
+                  ? 'gardener-kpi-value--bumped'
+                  : ''
+              }`}
+            >
+              {card.value}
+            </span>
+            {card.id === 'views' && showBump && (
+              <span className="gardener-kpi-bump" aria-live="polite">
+                +1
+              </span>
+            )}
+          </div>
           {card.deltaText ? (
             <span
               className={`gardener-kpi-delta gardener-kpi-delta--${card.deltaTone}`}

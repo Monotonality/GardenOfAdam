@@ -8,11 +8,14 @@ import {
   createUuid,
   detectDeviceProfile,
   extractReferrerHost,
+  GARDENER_PAGEVIEW_EVENT,
   getCurrentTheme,
   getOrCreateSessionId,
   isTrackingAllowed,
+  markPageviewRecorded,
   normalizeRoutePath,
   parseUtmParams,
+  setPendingPageview,
   trackEngagement,
   trackPageview,
 } from '@/lib/gardener';
@@ -24,6 +27,14 @@ interface ActivePageviewState {
   maxScrollPct: number;
   lastFlushedSeconds: number;
   lastFlushedScroll: number;
+}
+
+const STRICT_MODE_DEDUPE_MS = 1000;
+let lastTrackedHit: { path: string; pageviewId: string; atMs: number } | null =
+  null;
+
+export function resetTrackerDedupeForTests(): void {
+  lastTrackedHit = null;
 }
 
 export default function GardenerTracker() {
@@ -66,21 +77,17 @@ export default function GardenerTracker() {
       });
     };
 
-    const pageviewId = createUuid();
-    const sessionId = getOrCreateSessionId();
     const normalizedPath = normalizeRoutePath(pathname);
-    const viewportWidth = window.innerWidth || null;
-    const { device_type, browser, os } = detectDeviceProfile(
-      navigator.userAgent,
-      viewportWidth ?? 1280,
-    );
-    const { utm_source, utm_medium, utm_campaign } = parseUtmParams(
-      window.location.search,
-    );
-    const referrerHost = initialRefCaptured.current
-      ? null
-      : extractReferrerHost(document.referrer);
-    initialRefCaptured.current = true;
+    const nowMs = Date.now();
+    const isStrictModeReplay =
+      lastTrackedHit !== null &&
+      lastTrackedHit.path === normalizedPath &&
+      nowMs - lastTrackedHit.atMs < STRICT_MODE_DEDUPE_MS;
+
+    const pageviewId =
+      isStrictModeReplay && lastTrackedHit
+        ? lastTrackedHit.pageviewId
+        : createUuid();
 
     const state: ActivePageviewState = {
       pageviewId,
@@ -93,23 +100,55 @@ export default function GardenerTracker() {
     };
     activeRef.current = state;
 
-    void trackPageview({
-      p_pageview_id: pageviewId,
-      p_session_id: sessionId,
-      p_path: normalizedPath,
-      p_page_title: document.title || null,
-      p_referrer_host: referrerHost,
-      p_utm_source: utm_source,
-      p_utm_medium: utm_medium,
-      p_utm_campaign: utm_campaign,
-      p_device_type: device_type,
-      p_browser: browser,
-      p_os: os,
-      p_theme: getCurrentTheme(),
-      p_viewport_width: viewportWidth,
-    }).catch(() => {
-      // Telemetry failures are silently ignored
-    });
+    if (!isStrictModeReplay) {
+      lastTrackedHit = { path: normalizedPath, pageviewId, atMs: nowMs };
+
+      const sessionId = getOrCreateSessionId();
+      const viewportWidth = window.innerWidth || null;
+      const { device_type, browser, os } = detectDeviceProfile(
+        navigator.userAgent,
+        viewportWidth ?? 1280,
+      );
+      const { utm_source, utm_medium, utm_campaign } = parseUtmParams(
+        window.location.search,
+      );
+      const referrerHost = initialRefCaptured.current
+        ? null
+        : extractReferrerHost(document.referrer);
+      initialRefCaptured.current = true;
+
+      const pvPromise = trackPageview({
+        p_pageview_id: pageviewId,
+        p_session_id: sessionId,
+        p_path: normalizedPath,
+        p_page_title: document.title || null,
+        p_referrer_host: referrerHost,
+        p_utm_source: utm_source,
+        p_utm_medium: utm_medium,
+        p_utm_campaign: utm_campaign,
+        p_device_type: device_type,
+        p_browser: browser,
+        p_os: os,
+        p_theme: getCurrentTheme(),
+        p_viewport_width: viewportWidth,
+      })
+        .then(() => {
+          markPageviewRecorded();
+          window.dispatchEvent(
+            new CustomEvent(GARDENER_PAGEVIEW_EVENT, {
+              detail: { path: normalizedPath, pageviewId },
+            }),
+          );
+        })
+        .catch(() => {
+          // Telemetry failures are silently ignored
+        })
+        .finally(() => {
+          setPendingPageview(null);
+        });
+
+      setPendingPageview(pvPromise);
+    }
 
     let scrollRaf = 0;
     const handleScroll = () => {

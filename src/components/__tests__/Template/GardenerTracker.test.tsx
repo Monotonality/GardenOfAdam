@@ -1,10 +1,16 @@
 import { render } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as gardenerLib from '@/lib/gardener';
-import GardenerTracker from '../../Template/GardenerTracker';
+import GardenerTracker, {
+  resetTrackerDedupeForTests,
+} from '../../Template/GardenerTracker';
 
 describe('GardenerTracker', () => {
+  beforeEach(() => {
+    resetTrackerDedupeForTests();
+  });
+
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
@@ -40,6 +46,23 @@ describe('GardenerTracker', () => {
         p_max_scroll_pct: 75,
       }),
     );
+  });
+
+  it('deduplicates immediate Strict Mode remounts to +1 pageview', () => {
+    vi.useFakeTimers();
+    vi.spyOn(gardenerLib, 'isTrackingAllowed').mockReturnValue(true);
+    const pvSpy = vi
+      .spyOn(gardenerLib, 'trackPageview')
+      .mockResolvedValue(undefined);
+
+    const first = render(<GardenerTracker />);
+    first.unmount();
+
+    // Immediate remount within 1000ms (React Strict Mode)
+    vi.advanceTimersByTime(10);
+    render(<GardenerTracker />);
+
+    expect(pvSpy).toHaveBeenCalledTimes(1);
   });
 
   it('does not track when tracking is disallowed', () => {

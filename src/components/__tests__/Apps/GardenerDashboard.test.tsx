@@ -230,4 +230,22 @@ describe('GardenerDashboard', () => {
       );
     });
   });
+
+  it('animates the +1 pageview increment when a new pageview is recorded', async () => {
+    vi.spyOn(gardenerLib, 'fetchGardenerDashboard').mockResolvedValue(
+      MOCK_DASHBOARD,
+    );
+    gardenerLib.markPageviewRecorded();
+
+    render(<GardenerDashboard />);
+
+    await waitFor(() => {
+      expect(screen.getByText('1,109')).toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('+1')).toBeInTheDocument();
+      expect(screen.getAllByText('1,110').length).toBeGreaterThanOrEqual(1);
+    });
+  });
 });

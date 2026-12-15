@@ -142,9 +142,34 @@ export interface TrackEngagementPayload {
 
 const SESSION_STORAGE_KEY = 'gardener:sid';
 const OPT_OUT_KEY = 'gardener:opt-out';
-const ALLOW_DEV_KEY = 'gardener:allow-dev';
 const BOT_UA_PATTERN =
-  /bot|crawler|spider|slurp|lighthouse|pagespeed|pingdom|prerender|headlesschrome|phantomjs/i;
+  /bot|crawler|spider|slurp|lighthouse|pagespeed|pingdom|prerender|headlesschrome|phantomjs|jsdom/i;
+
+export const GARDENER_PAGEVIEW_EVENT = 'gardener:pageview-recorded';
+
+let pendingPageviewPromise: Promise<void> | null = null;
+let lastRecordedAtMs: number | null = null;
+
+export function setPendingPageview(promise: Promise<void> | null): void {
+  pendingPageviewPromise = promise;
+}
+
+export async function awaitPendingPageview(): Promise<void> {
+  if (pendingPageviewPromise) {
+    await pendingPageviewPromise.catch(() => {});
+  }
+}
+
+export function markPageviewRecorded(): void {
+  lastRecordedAtMs = Date.now();
+}
+
+export function consumeRecentPageviewSignal(withinMs = 5000): boolean {
+  if (lastRecordedAtMs === null) return false;
+  const fresh = Date.now() - lastRecordedAtMs <= withinMs;
+  lastRecordedAtMs = null;
+  return fresh;
+}
 
 export function createUuid(): string {
   if (
@@ -274,14 +299,8 @@ export function isTrackingAllowed(): boolean {
     if (window.localStorage.getItem(OPT_OUT_KEY) === 'true') {
       return false;
     }
-    const allowDev = window.localStorage.getItem(ALLOW_DEV_KEY) === 'true';
-    if (!allowDev && isLocalOrPrivateHost(window.location.hostname)) {
-      return false;
-    }
   } catch {
-    if (isLocalOrPrivateHost(window.location.hostname)) {
-      return false;
-    }
+    // Ignore storage access errors in restricted contexts
   }
 
   if (BOT_UA_PATTERN.test(nav.userAgent || '')) {

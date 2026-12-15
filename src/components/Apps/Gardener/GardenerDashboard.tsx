@@ -8,7 +8,12 @@ import type {
   GardenerFilters,
   TrafficCategory,
 } from '@/lib/gardener';
-import { fetchGardenerDashboard } from '@/lib/gardener';
+import {
+  awaitPendingPageview,
+  consumeRecentPageviewSignal,
+  fetchGardenerDashboard,
+  GARDENER_PAGEVIEW_EVENT,
+} from '@/lib/gardener';
 import AudienceBreakdown from './AudienceBreakdown';
 import GardenerGlobe from './GardenerGlobe';
 import KpiStrip from './KpiStrip';
@@ -36,28 +41,66 @@ export default function GardenerDashboard() {
   const [data, setData] = useState<GardenerDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [viewsBumpToken, setViewsBumpToken] = useState(0);
 
   useEffect(() => {
-    const controller = new AbortController();
-    setLoading(true);
-    setError(null);
+    let activeController: AbortController | null = null;
+    let cancelled = false;
 
-    fetchGardenerDashboard(filters, controller.signal)
-      .then((payload) => {
+    const loadDashboard = async (silent: boolean) => {
+      activeController?.abort();
+      const controller = new AbortController();
+      activeController = controller;
+
+      if (!silent) {
+        setLoading(true);
+        setError(null);
+      }
+
+      try {
+        await awaitPendingPageview();
+        if (cancelled) return;
+        const payload = await fetchGardenerDashboard(
+          filters,
+          controller.signal,
+        );
+        if (cancelled) return;
         setData(payload);
         setLoading(false);
-      })
-      .catch((err: unknown) => {
-        if (err instanceof DOMException && err.name === 'AbortError') return;
+        if (consumeRecentPageviewSignal()) {
+          setViewsBumpToken((token) => token + 1);
+        }
+      } catch (err: unknown) {
+        if (
+          cancelled ||
+          (err instanceof DOMException && err.name === 'AbortError')
+        ) {
+          return;
+        }
         setError(
           err instanceof Error
             ? err.message
             : 'Unable to load analytics telemetry.',
         );
         setLoading(false);
-      });
+      }
+    };
 
-    return () => controller.abort();
+    void loadDashboard(false);
+
+    const handlePageviewRecorded = () => {
+      void loadDashboard(true);
+    };
+    window.addEventListener(GARDENER_PAGEVIEW_EVENT, handlePageviewRecorded);
+
+    return () => {
+      cancelled = true;
+      activeController?.abort();
+      window.removeEventListener(
+        GARDENER_PAGEVIEW_EVENT,
+        handlePageviewRecorded,
+      );
+    };
   }, [filters]);
 
   const hasDrilldown =
@@ -192,7 +235,7 @@ export default function GardenerDashboard() {
         <div
           className={`gardener-body ${loading ? 'gardener-body--refreshing' : ''}`}
         >
-          <KpiStrip summary={data.summary} />
+          <KpiStrip summary={data.summary} viewsBumpToken={viewsBumpToken} />
 
           <div className="gardener-row-primary">
             <TimeseriesChart
