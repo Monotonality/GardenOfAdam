@@ -34,10 +34,7 @@ describe('Hero', () => {
     expect(utdLink).toHaveClass('hero-highlight');
 
     const actriantLink = screen.getByRole('link', { name: 'Actriant' });
-    expect(actriantLink).toHaveAttribute(
-      'href',
-      'https://www.linkedin.com/company/actriant',
-    );
+    expect(actriantLink).toHaveAttribute('href', 'https://actriant.org');
     expect(actriantLink).toHaveClass('hero-highlight');
 
     const darsvpLink = screen.getByRole('link', { name: 'daRSVP' });

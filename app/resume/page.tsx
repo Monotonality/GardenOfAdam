@@ -8,6 +8,7 @@ import Experience from '@/components/Resume/Experience';
 import References from '@/components/Resume/References';
 import ResumeNav from '@/components/Resume/ResumeNav';
 import Skills from '@/components/Resume/Skills';
+import { SchemaGraph } from '@/components/Schema';
 import PageWrapper from '@/components/Template/PageWrapper';
 import profile from '@/data/profile.json';
 import certifications from '@/data/resume/certifications';
@@ -16,17 +17,40 @@ import degrees from '@/data/resume/degrees';
 import { categories, skills } from '@/data/resume/skills';
 import work from '@/data/resume/work';
 import { createPageMetadata } from '@/lib/metadata';
+import {
+  breadcrumbNode,
+  HOME_URL,
+  profilePageNode,
+  SITE_URL as SCHEMA_SITE_URL,
+} from '@/lib/schema';
 import { AUTHOR_NAME, SITE_URL } from '@/lib/utils';
+
+const RESUME_URL = `${SCHEMA_SITE_URL}/resume/`;
+const RESUME_DESCRIPTION = `${AUTHOR_NAME}'s resume — AI & Analytics at UT Dallas, consulting at Actriant, Software Systems at Motorola Solutions, daRSVP, and Apollo.`;
 
 export const metadata: Metadata = createPageMetadata({
   title: 'Resume',
-  description: `${AUTHOR_NAME}'s resume — financial research at UT Dallas, Actriant, daRSVP.`,
+  description: RESUME_DESCRIPTION,
   path: '/resume/',
 });
 
 export default function ResumePage() {
   return (
     <PageWrapper>
+      <SchemaGraph
+        nodes={[
+          profilePageNode({
+            url: RESUME_URL,
+            name: 'Resume',
+            description: RESUME_DESCRIPTION,
+            hasBreadcrumb: true,
+          }),
+          breadcrumbNode(RESUME_URL, [
+            { name: 'Home', url: HOME_URL },
+            { name: 'Resume', url: RESUME_URL },
+          ]),
+        ]}
+      />
       <section className="resume-page">
         <header className="resume-header">
           <h1 className="resume-title">Resume</h1>
@@ -36,9 +60,9 @@ export default function ResumePage() {
               University of Texas at Dallas
             </a>
             , where I conduct financial research. I work at{' '}
-            <a href="https://www.linkedin.com/company/actriant">Actriant</a>,
-            helping businesses identify people problems and build technical
-            solutions to solve them. Inventor and lead developer of{' '}
+            <a href="https://actriant.org">Actriant</a>, helping businesses
+            identify people problems and build technical solutions to solve
+            them. Inventor and lead developer of{' '}
             <Link href="/writing/what-is-darsvp/">daRSVP</Link> technology.
           </p>
           {/* Print-only, but real markup rather than CSS `content`, so it is

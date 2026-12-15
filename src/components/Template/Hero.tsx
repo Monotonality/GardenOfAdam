@@ -23,10 +23,7 @@ export default function Hero() {
                 University of Texas at Dallas
               </a>
               , where I conduct financial research. I work at{' '}
-              <a
-                href="https://www.linkedin.com/company/actriant"
-                className="hero-highlight"
-              >
+              <a href="https://actriant.org" className="hero-highlight">
                 Actriant
               </a>
               , helping businesses identify people problems and build technical

@@ -15,7 +15,7 @@ const work: Position[] = [
   {
     name: 'Actriant',
     position: 'Consulting',
-    url: 'https://www.linkedin.com/company/actriant',
+    url: 'https://actriant.org',
     startDate: '2025-08-01',
     summary: `Helping businesses identify people problems and build technical
     solutions to solve them.`,

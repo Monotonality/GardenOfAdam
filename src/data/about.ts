@@ -1,6 +1,6 @@
 export const aboutMarkdown = `# Intro
 
-I'm an Artificial Intelligence and Analytics student at the [University of Texas at Dallas](https://www.utdallas.edu/), where I conduct financial research. I work at [Actriant](https://www.linkedin.com/company/actriant), helping businesses identify people problems and build technical solutions to solve them. Inventor and lead developer of [daRSVP](/writing/what-is-darsvp/) technology.
+I'm an Artificial Intelligence and Analytics student at the [University of Texas at Dallas](https://www.utdallas.edu/), where I conduct financial research. I work at [Actriant](https://actriant.org), helping businesses identify people problems and build technical solutions to solve them. Inventor and lead developer of [daRSVP](/writing/what-is-darsvp/) technology.
 
 I grew up moving between the U.S., New Zealand, and back again before Dallas became home for most of my childhood. I still move between art and engineering—the patience I learned with pastels and piano shows up when I'm debugging or mentoring someone through their first pull request. Most of what I build starts as a people problem: a studio running on memory and paper, a student council blind to its own budget, a team losing hours to friction no one had measured.
 
