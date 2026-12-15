@@ -7,6 +7,13 @@ export interface WritingItem {
 
 const data: WritingItem[] = [
   {
+    title: 'Serving as Co-President of the Undergraduate Deans Council at JSOM',
+    url: 'https://www.linkedin.com/posts/adam-venegas-torres_jsom-utd-utdallas-activity-7536459698510770176-KBIu',
+    date: '2026-12-09',
+    description:
+      'Reflections on serving as Co-President of the Undergraduate Deans Council at UT Dallas JSOM, building the Apollo platform, and mentoring student leaders before graduation.',
+  },
+  {
     title:
       'Empowering peers and saving lives: reflection from 100+ hours of service',
     url: 'https://www.linkedin.com/pulse/empowering-peers-saving-lives-reflection-from-100-hours-adam-torres-hcxmc/',
