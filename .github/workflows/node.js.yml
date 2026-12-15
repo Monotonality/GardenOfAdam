@@ -170,11 +170,12 @@ jobs:
           fi
           echo "Deploy candidate Node $wanted matches .nvmrc."
 
-      # This matrix entry becomes the deployment candidate on main. Pages
-      # configuration has to run before Next builds so repository-site forks
-      # receive their basePath in generated links and assets.
+      # This matrix entry becomes the deployment candidate on main when GitHub Pages
+      # is explicitly enabled (`ENABLE_GH_PAGES=true`). Vercel deployments build
+      # directly from pushes to main and skip this step.
       - name: Configure GitHub Pages build
         if: >-
+          vars.ENABLE_GH_PAGES == 'true' &&
           matrix.os == 'ubuntu-latest' &&
           matrix.node-version == env.DEPLOY_NODE &&
           github.ref == 'refs/heads/main'
@@ -206,6 +207,7 @@ jobs:
 
       - name: Upload build artifacts
         if: >-
+          vars.ENABLE_GH_PAGES == 'true' &&
           matrix.os == 'ubuntu-latest' &&
           matrix.node-version == env.DEPLOY_NODE &&
           github.ref == 'refs/heads/main'
@@ -234,11 +236,12 @@ jobs:
           echo "All CI checks passed!"
 
   # Publish exactly the Linux/DEPLOY_NODE artifact that passed the complete CI
-  # graph. Manual runs are intentionally deployable only from main.
+  # graph when GitHub Pages is explicitly enabled (`ENABLE_GH_PAGES=true`).
   deploy:
     name: Deploy to GitHub Pages
     needs: ci-success
     if: >-
+      vars.ENABLE_GH_PAGES == 'true' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
