@@ -925,13 +925,17 @@
 }
 
 .avite-table-wrap {
-  overflow-x: auto;
+  max-height: 24rem;
+  overflow: auto;
   margin-top: 1rem;
+  border-top: var(--rule) solid var(--color-border);
+  border-bottom: var(--rule) solid var(--color-border);
 }
 
 .avite-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: var(--text-sm);
 }
 
@@ -942,7 +946,15 @@
   border-bottom: var(--rule) solid var(--color-border);
 }
 
+.avite-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
 .avite-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-bg);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
