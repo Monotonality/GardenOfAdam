@@ -15,7 +15,9 @@ export default function Awards({ data }: AwardsProps) {
           <header>
             <h3>
               <span className="award-title">{award.title}</span>
-              <span className="award-subtitle">{award.subtitle}</span>
+              {award.subtitle ? (
+                <span className="award-subtitle">{award.subtitle}</span>
+              ) : null}
             </h3>
           </header>
           {award.highlights.length > 0 ? (

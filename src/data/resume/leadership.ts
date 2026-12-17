@@ -2,7 +2,7 @@ import type { Position } from './work';
 
 const leadership: Position[] = [
   {
-    name: 'Nash Leadership Program',
+    name: 'Nash Fellowship Program',
     position: 'Nash Leader',
     url: 'https://jindal.utdallas.edu/',
     startDate: '2026-01-01',

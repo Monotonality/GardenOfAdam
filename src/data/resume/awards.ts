@@ -1,6 +1,6 @@
 export interface Award {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   highlights: string[];
 }
 
@@ -12,6 +12,12 @@ const awards: Award[] = [
       'Outperformed 700+ students across 145 consulting teams in innovation and client impact through a strategic engagement for Lapidary Arts Jewelry.',
       'Engineered InkParse, an AI-vision and data extraction platform that digitized 50,000+ physical records into a structured database to forecast customer buying behavior, uncover service-delivery bottlenecks, and optimize pricing strategy.',
       'Cut digitization labor costs by 59% and saved an estimated 4 months of manual work, unlocking decades of previously inaccessible operational data.',
+    ],
+  },
+  {
+    title: 'Nash Leadership Award',
+    highlights: [
+      'Selected for exemplary leadership amongst a cohort of 30+ student leaders for my academic and managerial impact at the Applied AI Research Labs at the University of Texas at Dallas.',
     ],
   },
   {

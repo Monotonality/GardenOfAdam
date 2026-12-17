@@ -224,7 +224,7 @@
   display: grid;
   grid-template-columns: 11rem minmax(0, 1fr);
   gap: 0 2.5rem;
-  padding: 0 0 3rem;
+  padding: 0 0 2.5rem;
   background: none;
   border: 0;
   border-radius: 0;
@@ -370,18 +370,7 @@
   background: var(--color-border-alt);
 }
 
-/* Lead — extra breathing room for the newest substantive role while
-   keeping heading and body sizes consistent across entries. */
-.jobs-container--lead {
-  padding-top: 1.5rem;
-  padding-bottom: 4.5rem;
-}
-
-.jobs-container--lead .job-marker {
-  top: calc(1.5rem + 0.6rem);
-}
-
-/* Early — match heading and body font sizes across all timeline roles. */
+/* Early — match heading, body, and spacing across all timeline roles. */
 .jobs-container--early .job-marker {
   width: 5px;
   height: 5px;
@@ -407,15 +396,6 @@
 
   .daterange {
     padding-top: 0;
-  }
-
-  .jobs-container--lead {
-    padding-top: 1rem;
-    padding-bottom: 3.5rem;
-  }
-
-  .jobs-container--lead .job-marker {
-    top: calc(1rem + 0.6rem);
   }
 }
 
