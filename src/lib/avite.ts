@@ -5,7 +5,12 @@
 import { GARDENER_SUPABASE_KEY, GARDENER_SUPABASE_URL } from './gardener';
 
 export type RsvpStatus = 'pending' | 'going' | 'maybe' | 'not_going';
-export type BringingCategory = 'personality' | 'drinks' | 'food' | 'other';
+export type BringingCategory =
+  | 'personality'
+  | 'drinks'
+  | 'food'
+  | 'cash'
+  | 'other';
 export type ThemePreset =
   | 'neon-night'
   | 'sunset-disco'
@@ -51,6 +56,7 @@ export interface AviteGuest {
   plus_one_name: string | null;
   bringing: BringingCategory[];
   bringing_other_text: string | null;
+  bringing_cash_amount: number | null;
   responded_at: string | null;
   updated_at: string;
 }
@@ -102,6 +108,7 @@ export const BRINGING_OPTIONS: readonly BringingOptionMeta[] = [
   { id: 'personality', label: 'Personality' },
   { id: 'drinks', label: 'Drinks' },
   { id: 'food', label: 'Food' },
+  { id: 'cash', label: 'Cash' },
   { id: 'other', label: 'Other' },
 ] as const;
 
@@ -191,8 +198,9 @@ export function submitAviteRsvp(params: {
   plusOneName: string | null;
   bringing: BringingCategory[];
   bringingOtherText: string | null;
+  bringingCashAmount: number | null;
 }): Promise<AviteGuest> {
-  return callAviteRpc<AviteGuest>('submit_avite_rsvp', {
+  return callAviteRpc<AviteGuest>('submit_avite_rsvp_v2', {
     p_slug: params.slug,
     p_guest_id: params.guestId,
     p_status: params.status,
@@ -200,6 +208,7 @@ export function submitAviteRsvp(params: {
     p_plus_one_name: params.plusOneName,
     p_bringing: params.bringing,
     p_bringing_other_text: params.bringingOtherText,
+    p_bringing_cash_amount: params.bringingCashAmount,
   });
 }
 
@@ -423,6 +432,31 @@ export function groupGuestsByGroup(guests: AviteGuest[]): GuestGroupBucket[] {
   });
 }
 
+export function formatCashAmount(amount: number | null | undefined): string {
+  const num = Number(amount);
+  if (!Number.isFinite(num) || num <= 0) return '$5';
+  const rounded = Math.round(num * 100) / 100;
+  return Number.isInteger(rounded) ? `$${rounded}` : `$${rounded.toFixed(2)}`;
+}
+
+const bringingLabelMap = new Map(
+  BRINGING_OPTIONS.map((item) => [item.id, item.label]),
+);
+
+export function formatGuestBringingItem(
+  category: BringingCategory,
+  guest: Pick<AviteGuest, 'bringing_cash_amount' | 'bringing_other_text'>,
+): string {
+  const label = bringingLabelMap.get(category) ?? category;
+  if (category === 'cash') {
+    return `${label}: ${formatCashAmount(guest.bringing_cash_amount ?? 5)}`;
+  }
+  if (category === 'other' && guest.bringing_other_text?.trim()) {
+    return `${label}: ${guest.bringing_other_text.trim()}`;
+  }
+  return label;
+}
+
 export interface EventStats {
   goingHeadcount: number;
   goingGuests: number;
@@ -432,6 +466,7 @@ export interface EventStats {
   pendingCount: number;
   totalGuests: number;
   bringingCounts: Record<BringingCategory, number>;
+  cashTotal: number;
   otherItems: Array<{ guestName: string; text: string }>;
 }
 
@@ -440,6 +475,7 @@ export function computeEventStats(guests: AviteGuest[]): EventStats {
     personality: 0,
     drinks: 0,
     food: 0,
+    cash: 0,
     other: 0,
   };
   const otherItems: Array<{ guestName: string; text: string }> = [];
@@ -450,6 +486,7 @@ export function computeEventStats(guests: AviteGuest[]): EventStats {
   let maybeCount = 0;
   let notGoingCount = 0;
   let pendingCount = 0;
+  let cashTotal = 0;
 
   for (const guest of guests) {
     if (guest.status === 'going') {
@@ -468,6 +505,12 @@ export function computeEventStats(guests: AviteGuest[]): EventStats {
       for (const item of guest.bringing || []) {
         if (item in bringingCounts) {
           bringingCounts[item] += 1;
+        }
+      }
+      if (guest.bringing?.includes('cash')) {
+        const amt = Number(guest.bringing_cash_amount ?? 5);
+        if (Number.isFinite(amt) && amt > 0) {
+          cashTotal += amt;
         }
       }
       if (
@@ -491,6 +534,7 @@ export function computeEventStats(guests: AviteGuest[]): EventStats {
     pendingCount,
     totalGuests: guests.length,
     bringingCounts,
+    cashTotal: Math.round(cashTotal * 100) / 100,
     otherItems,
   };
 }
@@ -677,6 +721,7 @@ export function buildGuestsCsv(guests: AviteGuest[]): string {
     'Headcount',
     'Plus One',
     'Bringing',
+    'Cash Amount',
     'Other Details',
     'Updated At',
   ];
@@ -688,6 +733,9 @@ export function buildGuestsCsv(guests: AviteGuest[]): string {
     String(guest.status === 'not_going' ? 0 : guest.guest_count),
     guest.plus_one_name ?? '',
     (guest.bringing || []).join('; '),
+    guest.bringing?.includes('cash')
+      ? String(guest.bringing_cash_amount ?? 5)
+      : '',
     guest.bringing_other_text ?? '',
     guest.updated_at,
   ]);

@@ -5,9 +5,9 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   type AviteComment,
   type AviteGuest,
-  BRINGING_OPTIONS,
   buildGuestsCsv,
   computeEventStats,
+  formatGuestBringingItem,
   getUniqueGuestGroups,
   type HostAuthCredentials,
   hostDeleteComment,
@@ -27,8 +27,6 @@ interface AviteHostGuestManagerProps {
   onGuestsChange: (guests: AviteGuest[]) => void;
   onCommentsChange: (comments: AviteComment[]) => void;
 }
-
-const bringingMap = new Map(BRINGING_OPTIONS.map((item) => [item.id, item]));
 
 function HostGuestGroupCell({
   guest,
@@ -313,13 +311,7 @@ export default function AviteHostGuestManager({
                       {(guest.bringing || []).length === 0
                         ? '—'
                         : guest.bringing
-                            .map((cat) => {
-                              const label = bringingMap.get(cat)?.label ?? cat;
-                              return cat === 'other' &&
-                                guest.bringing_other_text
-                                ? `${label}: ${guest.bringing_other_text}`
-                                : label;
-                            })
+                            .map((cat) => formatGuestBringingItem(cat, guest))
                             .join(', ')}
                     </td>
                     <td className="avite-table-actions-col">

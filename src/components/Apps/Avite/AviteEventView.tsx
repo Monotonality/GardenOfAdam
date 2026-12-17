@@ -12,6 +12,7 @@ import {
   buildIcsContent,
   computeEventStats,
   filterGuests,
+  formatCashAmount,
   formatEventDateRange,
   getAviteEvent,
   getInviteUrl,
@@ -454,7 +455,11 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
               {BRINGING_OPTIONS.map((item) => (
                 <div key={item.id} className="avite-tally-row">
                   <span>{item.label}</span>
-                  <strong>{stats.bringingCounts[item.id]}</strong>
+                  <strong>
+                    {item.id === 'cash' && stats.cashTotal > 0
+                      ? `${stats.bringingCounts[item.id]} (${formatCashAmount(stats.cashTotal)})`
+                      : stats.bringingCounts[item.id]}
+                  </strong>
                 </div>
               ))}
             </div>

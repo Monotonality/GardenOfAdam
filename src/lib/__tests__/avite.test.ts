@@ -24,8 +24,9 @@ const sampleGuests: AviteGuest[] = [
     status: 'going',
     guest_count: 2,
     plus_one_name: 'Sam',
-    bringing: ['drinks', 'other'],
+    bringing: ['drinks', 'cash', 'other'],
     bringing_other_text: 'Ice & Solo cups',
+    bringing_cash_amount: 10,
     responded_at: '2026-12-16T12:00:00Z',
     updated_at: '2026-12-16T12:00:00Z',
   },
@@ -39,6 +40,7 @@ const sampleGuests: AviteGuest[] = [
     plus_one_name: null,
     bringing: ['personality'],
     bringing_other_text: null,
+    bringing_cash_amount: null,
     responded_at: '2026-12-16T13:00:00Z',
     updated_at: '2026-12-16T13:00:00Z',
   },
@@ -52,6 +54,7 @@ const sampleGuests: AviteGuest[] = [
     plus_one_name: null,
     bringing: [],
     bringing_other_text: null,
+    bringing_cash_amount: null,
     responded_at: '2026-12-16T14:00:00Z',
     updated_at: '2026-12-16T14:00:00Z',
   },
@@ -65,6 +68,7 @@ const sampleGuests: AviteGuest[] = [
     plus_one_name: null,
     bringing: [],
     bringing_other_text: null,
+    bringing_cash_amount: null,
     responded_at: null,
     updated_at: '2026-12-16T10:00:00Z',
   },
@@ -112,8 +116,10 @@ describe('avite utilities', () => {
       personality: 1,
       drinks: 1,
       food: 0,
+      cash: 1,
       other: 1,
     });
+    expect(stats.cashTotal).toBe(10);
     expect(stats.otherItems).toEqual([
       { guestName: 'Alex Rivera', text: 'Ice & Solo cups' },
     ]);
@@ -178,7 +184,7 @@ describe('avite utilities', () => {
     ]);
     expect(csv).toContain("'=HYPERLINK");
     expect(csv).toContain('Group A');
-    expect(csv).toContain('drinks; other');
+    expect(csv).toContain('drinks; cash; other');
     expect(csv).toContain('Ice & Solo cups');
   });
 });

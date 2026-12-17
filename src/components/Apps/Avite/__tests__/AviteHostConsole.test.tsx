@@ -97,6 +97,7 @@ describe('AviteHostConsole', () => {
                   plus_one_name: null,
                   bringing: [],
                   bringing_other_text: null,
+                  bringing_cash_amount: null,
                   responded_at: null,
                   updated_at: '2026-12-16T10:00:00Z',
                 },

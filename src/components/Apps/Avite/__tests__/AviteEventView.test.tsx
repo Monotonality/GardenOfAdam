@@ -38,6 +38,7 @@ const mockBundle: AviteEventBundle = {
       plus_one_name: null,
       bringing: [],
       bringing_other_text: null,
+      bringing_cash_amount: null,
       responded_at: null,
       updated_at: '2026-12-16T10:00:00Z',
     },
@@ -51,6 +52,7 @@ const mockBundle: AviteEventBundle = {
       plus_one_name: null,
       bringing: ['drinks'],
       bringing_other_text: null,
+      bringing_cash_amount: null,
       responded_at: '2026-12-16T11:00:00Z',
       updated_at: '2026-12-16T11:00:00Z',
     },
@@ -117,7 +119,7 @@ describe('Avite event and directory views', () => {
             headers: { 'Content-Type': 'application/json' },
           });
         }
-        if (url.endsWith('/submit_avite_rsvp')) {
+        if (url.endsWith('/submit_avite_rsvp_v2')) {
           const body = JSON.parse(String(init?.body ?? '{}'));
           return new Response(
             JSON.stringify({
@@ -130,6 +132,7 @@ describe('Avite event and directory views', () => {
               plus_one_name: body.p_plus_one_name,
               bringing: body.p_bringing,
               bringing_other_text: body.p_bringing_other_text,
+              bringing_cash_amount: body.p_bringing_cash_amount,
               responded_at: '2026-12-16T12:00:00Z',
               updated_at: '2026-12-16T12:00:00Z',
             }),
@@ -175,6 +178,10 @@ describe('Avite event and directory views', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Personality/i }));
     fireEvent.click(screen.getByRole('button', { name: /Drinks/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Cash$/i }));
+    const cashInput = screen.getByLabelText('Cash amount ($)');
+    expect(cashInput).toHaveValue(5);
+    fireEvent.change(cashInput, { target: { value: '15' } });
     fireEvent.click(screen.getByRole('button', { name: /Other/i }));
 
     const otherInput = screen.getByLabelText('What else are you bringing?');
@@ -189,7 +196,7 @@ describe('Avite event and directory views', () => {
     });
 
     const submitCall = fetchSpy.mock.calls.find(([url]) =>
-      String(url).endsWith('/submit_avite_rsvp'),
+      String(url).endsWith('/submit_avite_rsvp_v2'),
     );
     expect(submitCall).toBeDefined();
     const sentPayload = JSON.parse(String(submitCall?.[1]?.body ?? '{}'));
@@ -199,10 +206,12 @@ describe('Avite event and directory views', () => {
       p_status: 'going',
       p_guest_count: 2,
       p_plus_one_name: 'Sam',
-      p_bringing: ['personality', 'drinks', 'other'],
+      p_bringing: ['personality', 'drinks', 'cash', 'other'],
       p_bringing_other_text: 'Bag of ice',
+      p_bringing_cash_amount: 15,
     });
 
+    expect(screen.getByText('Cash: $15')).toBeInTheDocument();
     expect(screen.getByText('Alex Rivera:')).toBeInTheDocument();
     expect(screen.getByText('Bag of ice')).toBeInTheDocument();
 

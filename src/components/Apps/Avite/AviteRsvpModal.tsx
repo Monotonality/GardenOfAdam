@@ -51,6 +51,9 @@ export default function AviteRsvpModal({
   const [otherText, setOtherText] = useState<string>(
     guest.bringing_other_text ?? '',
   );
+  const [cashAmount, setCashAmount] = useState<string>(
+    String(guest.bringing_cash_amount ?? 5),
+  );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,9 +79,15 @@ export default function AviteRsvpModal({
   }, [onClose]);
 
   const toggleBringing = (item: BringingCategory) => {
-    setBringing((prev) =>
-      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item],
-    );
+    setBringing((prev) => {
+      const next = prev.includes(item)
+        ? prev.filter((x) => x !== item)
+        : [...prev, item];
+      if (item === 'cash' && next.includes('cash') && !cashAmount.trim()) {
+        setCashAmount('5');
+      }
+      return next;
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -92,6 +101,16 @@ export default function AviteRsvpModal({
     ) {
       setError('Tell everyone what else you are bringing in the Other box.');
       return;
+    }
+
+    let parsedCash: number | null = null;
+    if (status !== 'not_going' && bringing.includes('cash')) {
+      const num = Number(cashAmount);
+      if (!Number.isFinite(num) || num <= 0) {
+        setError('Enter a valid cash amount greater than 0.');
+        return;
+      }
+      parsedCash = Math.round(num * 100) / 100;
     }
 
     setSubmitting(true);
@@ -110,6 +129,7 @@ export default function AviteRsvpModal({
           status !== 'not_going' && bringing.includes('other')
             ? otherText.trim() || null
             : null,
+        bringingCashAmount: parsedCash,
       });
       onSaved(updated);
     } catch (err) {
@@ -275,6 +295,28 @@ export default function AviteRsvpModal({
                       );
                     })}
                   </div>
+
+                  {bringing.includes('cash') && (
+                    <div className="avite-field-inline">
+                      <label
+                        htmlFor="avite-bringing-cash"
+                        className="avite-field-label"
+                      >
+                        Cash amount ($)
+                      </label>
+                      <input
+                        id="avite-bringing-cash"
+                        type="number"
+                        min={1}
+                        max={100000}
+                        step="any"
+                        className="avite-input"
+                        placeholder="5"
+                        value={cashAmount}
+                        onChange={(e) => setCashAmount(e.target.value)}
+                      />
+                    </div>
+                  )}
 
                   {bringing.includes('other') && (
                     <div className="avite-field-inline">

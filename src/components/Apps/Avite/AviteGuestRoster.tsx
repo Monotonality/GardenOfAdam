@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 
 import {
   type AviteGuest,
-  BRINGING_OPTIONS,
+  formatGuestBringingItem,
   getUniqueGuestGroups,
   groupGuestsByGroup,
   type RsvpStatus,
@@ -18,8 +18,6 @@ interface AviteGuestRosterProps {
 }
 
 type RosterTab = 'all' | RsvpStatus;
-
-const bringingMap = new Map(BRINGING_OPTIONS.map((item) => [item.id, item]));
 
 export default function AviteGuestRoster({
   guests,
@@ -98,20 +96,11 @@ export default function AviteGuestRoster({
 
           {guest.bringing && guest.bringing.length > 0 && (
             <div className="avite-roster-bringing">
-              {guest.bringing.map((cat) => {
-                const meta = bringingMap.get(cat);
-                if (!meta) return null;
-                const detail =
-                  cat === 'other' && guest.bringing_other_text
-                    ? `: ${guest.bringing_other_text}`
-                    : '';
-                return (
-                  <span key={cat} className="avite-tag">
-                    {meta.label}
-                    {detail}
-                  </span>
-                );
-              })}
+              {guest.bringing.map((cat) => (
+                <span key={cat} className="avite-tag">
+                  {formatGuestBringingItem(cat, guest)}
+                </span>
+              ))}
             </div>
           )}
         </div>
