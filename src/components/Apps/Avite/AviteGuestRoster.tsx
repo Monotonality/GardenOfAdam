@@ -48,14 +48,9 @@ export default function AviteGuestRoster({
   return (
     <section className="avite-panel" aria-labelledby="avite-roster-heading">
       <div className="avite-panel-header">
-        <div>
-          <h2 id="avite-roster-heading" className="avite-section-title">
-            Guest List
-          </h2>
-          <p className="avite-section-copy">
-            Responses and items guests are bringing.
-          </p>
-        </div>
+        <h2 id="avite-roster-heading" className="avite-section-title">
+          Guest List
+        </h2>
       </div>
 
       <div className="avite-tabs" role="tablist" aria-label="Filter guest list">

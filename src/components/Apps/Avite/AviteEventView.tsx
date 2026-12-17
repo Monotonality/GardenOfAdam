@@ -331,14 +331,9 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
             aria-labelledby="avite-lookup-heading"
           >
             <div className="avite-panel-header">
-              <div>
-                <h2 id="avite-lookup-heading" className="avite-section-title">
-                  Find Your Name &amp; RSVP
-                </h2>
-                <p className="avite-section-copy">
-                  Select your name below to respond—no verification code needed.
-                </p>
-              </div>
+              <h2 id="avite-lookup-heading" className="avite-section-title">
+                Find Your Name &amp; RSVP
+              </h2>
               {selfGuest && (
                 <button
                   type="button"
@@ -423,9 +418,6 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
             >
               What&apos;s Coming
             </h2>
-            <p className="avite-section-copy">
-              Tally from guests marked Going or Maybe.
-            </p>
             <div className="avite-tally-list">
               {BRINGING_OPTIONS.map((item) => (
                 <div key={item.id} className="avite-tally-row">
