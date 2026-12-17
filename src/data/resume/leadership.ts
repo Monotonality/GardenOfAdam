@@ -2,17 +2,6 @@ import type { Position } from './work';
 
 const leadership: Position[] = [
   {
-    name: 'Applied AI Research Labs (AAIR Labs)',
-    position: 'Founder & Executive Director',
-    url: 'https://www.aairlabs.org/about',
-    startDate: '2026-01-01',
-    endDate: '2026-12-31',
-    highlights: [
-      "Launched UT Dallas's student AI research lab and directed 25+ undergraduate and graduate researchers across 12+ initiatives, producing 8 working papers and 4 open-source releases.",
-      'Mentored project leads on experimental design, automated scraping/ETL pipelines, and reproducible AI evaluation workflows.',
-    ],
-  },
-  {
     name: 'Dallas Formula Racing',
     position: 'Web Team Member / Data Engineer',
     url: 'https://www.utdallas.edu/orgs/dfr/',
