@@ -159,10 +159,6 @@
     display: inline;
   }
 
-  .jobs-container--lead header h3 {
-    font-size: 14pt;
-  }
-
   .jobs-container header h3 {
     font-size: 12pt;
     margin-bottom: 0.35rem;
@@ -173,9 +169,8 @@
     margin-bottom: 0.25rem;
   }
 
-  .summary,
-  .jobs-container--lead .summary {
-    font-size: 10pt;
+  .summary {
+    font-size: 9.5pt;
   }
 
   .stat-table-value {

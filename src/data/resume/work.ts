@@ -14,26 +14,24 @@ export interface Position {
 const work: Position[] = [
   {
     name: 'Actriant',
-    position: 'CEO',
+    position: 'Co-Founder',
     url: 'https://actriant.org',
-    startDate: '2025-08-01',
-    summary:
-      'Software and applied R&D company developing Automated Analytics & Intelligence products alongside applied AI and operations research.',
+    startDate: '2026-12-01',
     highlights: [
-      'Architect and ship Automated Analytics & Intelligence software and custom internal systems, including end-to-end order-lifecycle platforms replacing manual workflows.',
-      'Invented daRSVP, an algorithmic NLP framework designed to mitigate working memory loss and comprehension drop-off in high-throughput Rapid Serial Visual Presentation (RSVP).',
-      'Modeled real-time dynamic rendering logic that modulates token dwell times (90ms–400ms) and inserts contextual micro-pauses (150ms–300ms) at clause boundaries to align display speed with human cognitive capacity.',
+      'Developing automated intelligence and analytics software that extracts, structures, and surfaces insights from underutilized business data sources to inform stakeholders.',
+      'Leading technical strategy and cross-functional execution from concept through early prototyping, aligning system capabilities with commercial viability.',
     ],
   },
   {
-    name: 'AAIR Labs',
-    position: 'Founder / Executive Director',
-    url: 'https://www.aairlabs.org/about',
-    startDate: '2026-01-01',
+    name: 'Actriant Research Labs',
+    position: 'Artificial Intelligence Researcher',
+    url: 'https://actriant.org',
+    startDate: '2026-06-01',
     endDate: '2026-12-31',
     highlights: [
-      'Founded The Applied AI Research Lab at The University of Texas at Dallas and led 25+ graduate and undergraduate researchers across 12+ AI research initiatives, resulting in 8 working papers and 4 open-source deployments.',
-      'Mentored researchers on best practices in data science, automation, web scraping, experimental design, and emerging AI technologies.',
+      'Investigated human-computer interaction methods to develop improved systems for high-speed information transfer between digital systems and humans.',
+      'Invented daRSVP, an algorithmic NLP framework for adaptive Rapid Serial Visual Presentation aimed at sustaining comprehension under high-throughput reading loads.',
+      'Engineered pacing algorithms with 90–400 ms token dwell times and 150–300 ms syntactic/clause micro-pauses matched to predicted working-memory limits.',
     ],
   },
   {
@@ -43,8 +41,9 @@ const work: Position[] = [
     startDate: '2026-05-01',
     endDate: '2026-08-31',
     highlights: [
-      'Designed custom analytics & financial projection models to identify and deploy automations which saved over $818K+ in labor costs and 11,000+ employee hours.',
-      'Architected "SIGNAL," an AI knowledge retrieval system using vector databases, parallel async queries, and automated ETL pipelines (ServiceNow, Salesforce, Drive) to stream relevant troubleshooting data to operators in real time.',
+      'Conducted business analytics across 5 global teams, identifying $1.2M (26,000 hours) in operational inefficiency recoverable through process and management optimizations.',
+      'Built analytics and financial models to prioritize automations, reducing targeted workflow times by 34.8% and saving $818K+ and 11,000+ hours.',
+      'Architected SIGNAL, a real-time AI knowledge retrieval system pulling from ServiceNow, Salesforce, and Drive to surface troubleshooting context during live calls.',
     ],
   },
 ];

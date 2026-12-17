@@ -367,8 +367,8 @@
   background: var(--color-border-alt);
 }
 
-/* Lead — hierarchy through breathing room and a measured size step, rather
-   than making the first company twice as loud as the rest of the history. */
+/* Lead — extra breathing room for the newest substantive role while
+   keeping heading and body sizes consistent across entries. */
 .jobs-container--lead {
   padding-top: 1.5rem;
   padding-bottom: 4.5rem;
@@ -378,35 +378,7 @@
   top: calc(1.5rem + 0.6rem);
 }
 
-.jobs-container--lead header h3 {
-  font-size: var(--text-xl);
-  font-weight: var(--font-weight-black);
-  letter-spacing: var(--tracking-display);
-}
-
-.jobs-container--lead .summary {
-  font-size: var(--text-lg);
-  color: var(--color-fg);
-}
-
-/* Early — internships and student-era work, stepped down so a
-   decade of history stays on the page without competing. */
-.jobs-container--early {
-  padding-bottom: 2rem;
-}
-
-.jobs-container--early header h3 {
-  font-size: var(--text-md);
-  margin-bottom: 0.5rem;
-}
-
-.jobs-container--early .summary,
-.jobs-container--early .points li {
-  font-size: var(--text-sm);
-  line-height: var(--leading-snug);
-  margin-bottom: 0.4rem;
-}
-
+/* Early — match heading and body font sizes across all timeline roles. */
 .jobs-container--early .job-marker {
   width: 5px;
   height: 5px;
@@ -445,7 +417,7 @@
 }
 
 .summary {
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   margin-bottom: 0.5em;
 }
 

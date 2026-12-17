@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import leadership from '../resume/leadership';
 import work from '../resume/work';
 
 describe('work data', () => {
@@ -71,11 +72,13 @@ describe('work data', () => {
     }
   });
 
-  it('has positions from different years', () => {
-    const years = work.map((job) => new Date(job.startDate).getFullYear());
+  it('has positions from different years across experience and leadership', () => {
+    const years = [...work, ...leadership].map((job) =>
+      Number.parseInt(job.startDate.slice(0, 4), 10),
+    );
     const uniqueYears = new Set(years);
 
-    // Resume should contain work from multiple years
+    // Resume should contain roles spanning multiple years
     expect(uniqueYears.size).toBeGreaterThan(1);
   });
 
