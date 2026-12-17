@@ -35,7 +35,9 @@ export default function AviteRsvpModal({
   onClose,
   onSaved,
 }: AviteRsvpModalProps) {
-  const [confirmed, setConfirmed] = useState(isReturningSelf);
+  const [confirmed, setConfirmed] = useState(
+    isReturningSelf || guest.status !== 'pending',
+  );
   const [status, setStatus] = useState<Exclude<RsvpStatus, 'pending'>>(
     guest.status === 'pending' ? 'going' : guest.status,
   );

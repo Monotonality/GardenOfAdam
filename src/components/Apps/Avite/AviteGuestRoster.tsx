@@ -105,11 +105,21 @@ export default function AviteGuestRoster({
           )}
         </div>
 
-        <span
-          className={`avite-status-label avite-status-label--${guest.status}`}
-        >
-          {STATUS_LABELS[guest.status]}
-        </span>
+        <div className="avite-roster-actions">
+          <span
+            className={`avite-status-label avite-status-label--${guest.status}`}
+          >
+            {STATUS_LABELS[guest.status]}
+          </span>
+          <button
+            type="button"
+            className="avite-inline-btn avite-inline-btn--xs"
+            aria-label={`Edit RSVP for ${guest.name}`}
+            onClick={() => onSelectGuest(guest)}
+          >
+            Edit
+          </button>
+        </div>
       </li>
     );
   };

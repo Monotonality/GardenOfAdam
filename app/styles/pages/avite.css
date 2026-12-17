@@ -388,6 +388,11 @@
   background: var(--color-surface-subtle);
 }
 
+.avite-inline-btn--xs {
+  padding: 0.2rem 0.5rem;
+  font-size: var(--text-2xs);
+}
+
 .avite-inline-btn--accent {
   border-color: var(--color-accent);
   color: var(--color-accent);
@@ -725,6 +730,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
+}
+
+.avite-roster-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
 }
 
 /* Tally & Comments */

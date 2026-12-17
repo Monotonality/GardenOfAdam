@@ -232,4 +232,60 @@ describe('Avite event and directory views', () => {
       within(rosterSection).queryByRole('heading', { name: 'Group B' }),
     ).not.toBeInTheDocument();
   });
+
+  it('allows an unauthenticated visitor to directly edit someone already marked Going', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.endsWith('/get_avite_event')) {
+        return new Response(JSON.stringify(mockBundle), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (url.endsWith('/submit_avite_rsvp_v2')) {
+        const body = JSON.parse(String(init?.body ?? '{}'));
+        return new Response(
+          JSON.stringify({
+            id: body.p_guest_id,
+            event_id: 'evt-1',
+            name: 'Jordan Lee',
+            group_name: 'Group B',
+            status: body.p_status,
+            guest_count: body.p_guest_count,
+            plus_one_name: body.p_plus_one_name,
+            bringing: body.p_bringing,
+            bringing_other_text: body.p_bringing_other_text,
+            bringing_cash_amount: body.p_bringing_cash_amount,
+            responded_at: '2026-12-16T11:00:00Z',
+            updated_at: '2026-12-16T12:30:00Z',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      return new Response('{}', { status: 404 });
+    });
+
+    render(<AviteEventView slug="rooftop-bash" />);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Rooftop Bash' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Edit RSVP for Jordan Lee' }),
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('Jordan Lee')).toBeInTheDocument();
+    expect(
+      within(dialog).queryByText("Yes, that's me"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Maybe' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save RSVP' }));
+
+    expect(
+      await screen.findByText('Marked as Maybe. (Jordan Lee)'),
+    ).toBeInTheDocument();
+  });
 });
