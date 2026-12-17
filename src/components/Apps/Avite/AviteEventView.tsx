@@ -23,6 +23,7 @@ import {
 import AviteCommentWall from './AviteCommentWall';
 import AviteCountdown from './AviteCountdown';
 import AviteGuestRoster from './AviteGuestRoster';
+import AvitePieChart from './AvitePieChart';
 import AviteRsvpModal from './AviteRsvpModal';
 
 interface AviteEventViewProps {
@@ -342,28 +343,31 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
         </div>
       </header>
 
-      <section className="avite-kpi-strip" aria-label="RSVP headcount">
-        <div className="avite-kpi-cell">
-          <span className="avite-kpi-label">
-            <span className="avite-status-dot avite-status-dot--going" />
-            Going
-          </span>
-          <span className="avite-kpi-value avite-kpi-value--signal">
-            {stats.goingHeadcount}
-          </span>
+      <section className="avite-overview-strip" aria-label="RSVP headcount">
+        <div className="avite-kpi-strip">
+          <div className="avite-kpi-cell">
+            <span className="avite-kpi-label">
+              <span className="avite-status-dot avite-status-dot--going" />
+              Going
+            </span>
+            <span className="avite-kpi-value avite-kpi-value--signal">
+              {stats.goingHeadcount}
+            </span>
+          </div>
+          <div className="avite-kpi-cell">
+            <span className="avite-kpi-label">Maybe</span>
+            <span className="avite-kpi-value">{stats.maybeCount}</span>
+          </div>
+          <div className="avite-kpi-cell">
+            <span className="avite-kpi-label">Can&apos;t Go</span>
+            <span className="avite-kpi-value">{stats.notGoingCount}</span>
+          </div>
+          <div className="avite-kpi-cell">
+            <span className="avite-kpi-label">Invited</span>
+            <span className="avite-kpi-value">{stats.pendingCount}</span>
+          </div>
         </div>
-        <div className="avite-kpi-cell">
-          <span className="avite-kpi-label">Maybe</span>
-          <span className="avite-kpi-value">{stats.maybeCount}</span>
-        </div>
-        <div className="avite-kpi-cell">
-          <span className="avite-kpi-label">Can&apos;t Go</span>
-          <span className="avite-kpi-value">{stats.notGoingCount}</span>
-        </div>
-        <div className="avite-kpi-cell">
-          <span className="avite-kpi-label">Invited</span>
-          <span className="avite-kpi-value">{stats.pendingCount}</span>
-        </div>
+        <AvitePieChart stats={stats} />
       </section>
 
       <div className="avite-layout-grid">

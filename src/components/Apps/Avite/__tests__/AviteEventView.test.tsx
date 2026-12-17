@@ -150,6 +150,11 @@ describe('Avite event and directory views', () => {
     expect(document.title).toBe('Avite: rooftop-bash');
     expect(screen.queryByText(/AVITE · HOSTED BY/i)).not.toBeInTheDocument();
     expect(screen.getByText('Countdown')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', {
+        name: "Pie chart of going, +1's, maybe, not going, and unknown",
+      }),
+    ).toBeInTheDocument();
 
     const lookupSection = screen.getByRole('region', {
       name: 'Find Your Name & RSVP',

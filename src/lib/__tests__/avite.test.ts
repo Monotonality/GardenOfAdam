@@ -6,6 +6,7 @@ import {
   buildGoogleCalendarUrl,
   buildGuestsCsv,
   buildIcsContent,
+  buildRsvpPieSegments,
   computeEventStats,
   filterGuests,
   formatCountdown,
@@ -108,6 +109,7 @@ describe('avite utilities', () => {
 
     expect(stats.goingHeadcount).toBe(2);
     expect(stats.goingGuests).toBe(1);
+    expect(stats.plusOnesCount).toBe(1);
     expect(stats.maybeCount).toBe(1);
     expect(stats.maybeHeadcount).toBe(1);
     expect(stats.notGoingCount).toBe(1);
@@ -234,5 +236,24 @@ describe('avite utilities', () => {
       text: 'Ended',
       isLive: false,
     });
+  });
+
+  it('builds pie chart segments for going, +1s, maybe, not going, and unknown', () => {
+    const stats = computeEventStats(sampleGuests);
+    const segments = buildRsvpPieSegments(stats);
+    expect(
+      segments.map((seg) => ({
+        key: seg.key,
+        label: seg.label,
+        count: seg.count,
+      })),
+    ).toEqual([
+      { key: 'going', label: 'Going', count: 1 },
+      { key: 'plus_ones', label: "+1's", count: 1 },
+      { key: 'maybe', label: 'Maybe', count: 1 },
+      { key: 'not_going', label: 'Not Going', count: 1 },
+      { key: 'unknown', label: 'Unknown', count: 1 },
+    ]);
+    expect(segments.every((seg) => seg.share === 0.2)).toBe(true);
   });
 });

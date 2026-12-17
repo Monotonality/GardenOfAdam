@@ -460,6 +460,7 @@ export function formatGuestBringingItem(
 export interface EventStats {
   goingHeadcount: number;
   goingGuests: number;
+  plusOnesCount: number;
   maybeHeadcount: number;
   maybeCount: number;
   notGoingCount: number;
@@ -482,6 +483,7 @@ export function computeEventStats(guests: AviteGuest[]): EventStats {
 
   let goingHeadcount = 0;
   let goingGuests = 0;
+  let plusOnesCount = 0;
   let maybeHeadcount = 0;
   let maybeCount = 0;
   let notGoingCount = 0;
@@ -489,12 +491,15 @@ export function computeEventStats(guests: AviteGuest[]): EventStats {
   let cashTotal = 0;
 
   for (const guest of guests) {
+    const count = Math.max(1, guest.guest_count || 1);
     if (guest.status === 'going') {
       goingGuests += 1;
-      goingHeadcount += Math.max(1, guest.guest_count || 1);
+      goingHeadcount += count;
+      plusOnesCount += count - 1;
     } else if (guest.status === 'maybe') {
       maybeCount += 1;
-      maybeHeadcount += Math.max(1, guest.guest_count || 1);
+      maybeHeadcount += count;
+      plusOnesCount += count - 1;
     } else if (guest.status === 'not_going') {
       notGoingCount += 1;
     } else {
@@ -528,6 +533,7 @@ export function computeEventStats(guests: AviteGuest[]): EventStats {
   return {
     goingHeadcount,
     goingGuests,
+    plusOnesCount,
     maybeHeadcount,
     maybeCount,
     notGoingCount,
@@ -537,6 +543,67 @@ export function computeEventStats(guests: AviteGuest[]): EventStats {
     cashTotal: Math.round(cashTotal * 100) / 100,
     otherItems,
   };
+}
+
+export type PieSegmentKey =
+  | 'going'
+  | 'plus_ones'
+  | 'maybe'
+  | 'not_going'
+  | 'unknown';
+
+export interface RsvpPieSegment {
+  key: PieSegmentKey;
+  label: string;
+  count: number;
+  share: number;
+  color: string;
+}
+
+export function buildRsvpPieSegments(stats: EventStats): RsvpPieSegment[] {
+  const raw: Array<{
+    key: PieSegmentKey;
+    label: string;
+    count: number;
+    color: string;
+  }> = [
+    {
+      key: 'going',
+      label: 'Going',
+      count: stats.goingGuests,
+      color: 'var(--color-signal-mark)',
+    },
+    {
+      key: 'plus_ones',
+      label: "+1's",
+      count: stats.plusOnesCount,
+      color: 'var(--color-accent)',
+    },
+    {
+      key: 'maybe',
+      label: 'Maybe',
+      count: stats.maybeCount,
+      color: 'color-mix(in srgb, var(--color-accent) 42%, var(--color-bg))',
+    },
+    {
+      key: 'not_going',
+      label: 'Not Going',
+      count: stats.notGoingCount,
+      color: 'var(--color-fg-bold)',
+    },
+    {
+      key: 'unknown',
+      label: 'Unknown',
+      count: stats.pendingCount,
+      color: 'var(--color-border-alt)',
+    },
+  ];
+
+  const total = raw.reduce((sum, item) => sum + item.count, 0);
+  return raw.map((item) => ({
+    ...item,
+    share: total > 0 ? item.count / total : 0,
+  }));
 }
 
 export function parseGuestNamesInput(raw: string): string[] {
