@@ -545,12 +545,7 @@ export function computeEventStats(guests: AviteGuest[]): EventStats {
   };
 }
 
-export type PieSegmentKey =
-  | 'going'
-  | 'plus_ones'
-  | 'maybe'
-  | 'not_going'
-  | 'unknown';
+export type PieSegmentKey = 'going' | 'plus_ones' | 'maybe' | 'not_going';
 
 export interface RsvpPieSegment {
   key: PieSegmentKey;
@@ -590,12 +585,6 @@ export function buildRsvpPieSegments(stats: EventStats): RsvpPieSegment[] {
       label: 'Not Going',
       count: stats.notGoingCount,
       color: 'var(--color-fg-bold)',
-    },
-    {
-      key: 'unknown',
-      label: 'Unknown',
-      count: stats.pendingCount,
-      color: 'var(--color-border-alt)',
     },
   ];
 

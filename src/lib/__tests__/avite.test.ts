@@ -238,7 +238,7 @@ describe('avite utilities', () => {
     });
   });
 
-  it('builds pie chart segments for going, +1s, maybe, not going, and unknown', () => {
+  it('builds pie chart segments for going, +1s, maybe, and not going', () => {
     const stats = computeEventStats(sampleGuests);
     const segments = buildRsvpPieSegments(stats);
     expect(
@@ -252,8 +252,7 @@ describe('avite utilities', () => {
       { key: 'plus_ones', label: "+1's", count: 1 },
       { key: 'maybe', label: 'Maybe', count: 1 },
       { key: 'not_going', label: 'Not Going', count: 1 },
-      { key: 'unknown', label: 'Unknown', count: 1 },
     ]);
-    expect(segments.every((seg) => seg.share === 0.2)).toBe(true);
+    expect(segments.every((seg) => seg.share === 0.25)).toBe(true);
   });
 });

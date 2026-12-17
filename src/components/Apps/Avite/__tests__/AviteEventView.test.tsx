@@ -152,7 +152,7 @@ describe('Avite event and directory views', () => {
     expect(screen.getByText('Countdown')).toBeInTheDocument();
     expect(
       screen.getByRole('img', {
-        name: "Pie chart of going, +1's, maybe, not going, and unknown",
+        name: "Pie chart of going, +1's, maybe, and not going",
       }),
     ).toBeInTheDocument();
 
