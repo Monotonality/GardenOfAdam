@@ -148,6 +148,13 @@ describe('Avite event and directory views', () => {
     const lookupSection = screen.getByRole('region', {
       name: 'Find Your Name & RSVP',
     });
+    expect(
+      within(lookupSection).getByRole('heading', { name: 'Group A' }),
+    ).toBeInTheDocument();
+    expect(
+      within(lookupSection).getByRole('heading', { name: 'Group B' }),
+    ).toBeInTheDocument();
+
     const searchInput = within(lookupSection).getByPlaceholderText(
       'Search your name...',
     );

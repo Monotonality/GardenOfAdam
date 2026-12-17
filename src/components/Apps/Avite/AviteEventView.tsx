@@ -15,6 +15,7 @@ import {
   formatEventDateRange,
   getAviteEvent,
   getInviteUrl,
+  groupGuestsByGroup,
   isSafeHttpUrl,
   STATUS_LABELS,
 } from '@/lib/avite';
@@ -84,6 +85,16 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
   const filteredGuests = useMemo(
     () => filterGuests(bundle?.guests ?? [], searchQuery),
     [bundle?.guests, searchQuery],
+  );
+
+  const hasGroups = useMemo(
+    () => (bundle?.guests ?? []).some((g) => Boolean(g.group_name?.trim())),
+    [bundle?.guests],
+  );
+
+  const groupedLookup = useMemo(
+    () => (hasGroups ? groupGuestsByGroup(filteredGuests) : []),
+    [filteredGuests, hasGroups],
   );
 
   const selfGuest = useMemo(
@@ -197,6 +208,29 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
       </div>
     );
   }
+
+  const renderGuestTile = (guest: AviteGuest) => {
+    const isSelf = guest.id === selfGuestId;
+    return (
+      <div key={guest.id} role="listitem">
+        <button
+          type="button"
+          className={`avite-guest-tile ${isSelf ? 'is-self' : ''}`}
+          onClick={() => setSelectedGuest(guest)}
+        >
+          <span className="avite-guest-tile-name">
+            {guest.name}
+            {isSelf && <span className="avite-tag avite-tag--you">You</span>}
+          </span>
+          <span
+            className={`avite-status-label avite-status-label--${guest.status}`}
+          >
+            {STATUS_LABELS[guest.status]}
+          </span>
+        </button>
+      </div>
+    );
+  };
 
   const { event, guests, comments } = bundle;
   const { dateLabel, timeLabel } = formatEventDateRange(
@@ -368,41 +402,32 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
                 No name matching &ldquo;{searchQuery}&rdquo;. Try your first or
                 last name, or ask {event.host_name}.
               </p>
+            ) : hasGroups ? (
+              <div className="avite-lookup-groups">
+                {groupedLookup.map((bucket) => (
+                  <section
+                    key={bucket.key}
+                    className="avite-lookup-group"
+                    aria-label={bucket.label}
+                  >
+                    <header className="avite-group-header">
+                      <h3 className="avite-group-title">{bucket.label}</h3>
+                      <span className="avite-mono-meta">
+                        {bucket.totalGuests} listed
+                      </span>
+                    </header>
+                    <div
+                      className="avite-guest-picker avite-guest-picker--grouped"
+                      role="list"
+                    >
+                      {bucket.guests.map(renderGuestTile)}
+                    </div>
+                  </section>
+                ))}
+              </div>
             ) : (
               <div className="avite-guest-picker" role="list">
-                {filteredGuests.map((guest) => {
-                  const isSelf = guest.id === selfGuestId;
-                  return (
-                    <div key={guest.id} role="listitem">
-                      <button
-                        type="button"
-                        className={`avite-guest-tile ${isSelf ? 'is-self' : ''}`}
-                        onClick={() => setSelectedGuest(guest)}
-                      >
-                        <span className="avite-guest-tile-main">
-                          <span className="avite-guest-tile-name">
-                            {guest.name}
-                            {isSelf && (
-                              <span className="avite-tag avite-tag--you">
-                                You
-                              </span>
-                            )}
-                          </span>
-                          {guest.group_name && (
-                            <span className="avite-guest-tile-group">
-                              {guest.group_name}
-                            </span>
-                          )}
-                        </span>
-                        <span
-                          className={`avite-status-label avite-status-label--${guest.status}`}
-                        >
-                          {STATUS_LABELS[guest.status]}
-                        </span>
-                      </button>
-                    </div>
-                  );
-                })}
+                {filteredGuests.map(renderGuestTile)}
               </div>
             )}
           </section>
