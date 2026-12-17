@@ -78,9 +78,6 @@ export default function AviteDirectory() {
         <div>
           <p className="avite-kicker">AVITE · ADAM INVITES</p>
           <h1 className="page-title">Avite</h1>
-          <p className="page-subtitle">
-            Upcoming gatherings. Open an invite, find your name, and RSVP.
-          </p>
         </div>
         <Link href="/apps/avite/host/" className="button button-secondary">
           Host Console
