@@ -35,7 +35,7 @@ export const SHARE_IMAGE_DIMENSIONS = {
 
 // Canonical one-line bio, shared across page metadata, OpenGraph, and JSON-LD.
 export const SITE_DESCRIPTION =
-  "I'm an Artificial Intelligence and Analytics student at the University of Texas at Dallas, where I conduct financial research. I work at Actriant, helping businesses identify people problems and build technical solutions to solve them. Inventor and lead developer of daRSVP technology.";
+  "I'm a builder. I specialize in Artificial Intelligence, Business Analytics, and Operations Research. I am Co-Founder of Actriant and am currently helping businesses automate, optimize, and leverage emerging technologies.";
 
 // Image dimension constants
 export const PROJECT_IMAGE = {

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
 import Certifications from '@/components/Resume/Certifications';
 import Courses from '@/components/Resume/Courses';
@@ -26,7 +25,7 @@ import {
 import { AUTHOR_NAME, SITE_URL } from '@/lib/utils';
 
 const RESUME_URL = `${SCHEMA_SITE_URL}/resume/`;
-const RESUME_DESCRIPTION = `${AUTHOR_NAME}'s resume — AI & Analytics at UT Dallas, consulting at Actriant, Software Systems at Motorola Solutions, daRSVP, and Apollo.`;
+const RESUME_DESCRIPTION = `${AUTHOR_NAME}'s resume — Co-Founder of Actriant specializing in AI, Business Analytics, and Operations Research, with prior work at Motorola Solutions, Dallas Formula Racing, and Apollo.`;
 
 export const metadata: Metadata = createPageMetadata({
   title: 'Resume',
@@ -55,15 +54,10 @@ export default function ResumePage() {
         <header className="resume-header">
           <h1 className="resume-title">Resume</h1>
           <p className="resume-summary">
-            I&apos;m an Artificial Intelligence and Analytics student at the{' '}
-            <a href="https://www.utdallas.edu/">
-              University of Texas at Dallas
-            </a>
-            , where I conduct financial research. I work at{' '}
-            <a href="https://actriant.org">Actriant</a>, helping businesses
-            identify people problems and build technical solutions to solve
-            them. Inventor and lead developer of{' '}
-            <Link href="/writing/what-is-darsvp/">daRSVP</Link> technology.
+            I&apos;m a builder. I specialize in Artificial Intelligence,
+            Business Analytics, and Operations Research. I am Co-Founder of{' '}
+            <a href="https://actriant.org">Actriant</a> and am currently helping
+            businesses automate, optimize, and leverage emerging technologies.
           </p>
           {/* Print-only, but real markup rather than CSS `content`, so it is
               selectable, linkable, and reads from the shared profile. The

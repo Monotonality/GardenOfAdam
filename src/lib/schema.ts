@@ -87,9 +87,10 @@ export function personNode(): SchemaNode {
     email: [...CONTACT_EMAILS],
     knowsAbout: [
       'Artificial Intelligence',
+      'Business Analytics',
+      'Operations Research',
       'Data Analytics',
       'Software Engineering',
-      'Financial Research',
       'Machine Learning',
     ],
     sameAs: socialLinks,

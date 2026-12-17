@@ -65,21 +65,15 @@
 .hero-rotator-sizer,
 .hero-rotator-line {
   grid-area: 1 / 1;
-  display: flex;
-  align-items: center;
+  display: block;
   min-width: 0;
 }
 
 .hero-rotator-sizer {
   visibility: hidden;
-  white-space: nowrap;
   pointer-events: none;
   /* Room for the blinking cursor beside the longest phrase. */
   padding-right: 5px;
-}
-
-.hero-rotator-text {
-  white-space: nowrap;
 }
 
 .hero-rotator-cursor {
@@ -87,8 +81,8 @@
   width: 2px;
   height: 1.1em;
   margin-left: 3px;
+  vertical-align: -0.15em;
   background: var(--color-signal-mark);
-  flex-shrink: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {

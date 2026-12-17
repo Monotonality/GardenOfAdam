@@ -14,11 +14,10 @@ export interface Position {
 const work: Position[] = [
   {
     name: 'Actriant',
-    position: 'Consulting',
+    position: 'Co-Founder',
     url: 'https://actriant.org',
     startDate: '2025-08-01',
-    summary: `Helping businesses identify people problems and build technical
-    solutions to solve them.`,
+    summary: `Helping businesses automate, optimize, and leverage emerging technologies.`,
   },
   {
     name: 'Motorola Solutions',

@@ -24,25 +24,15 @@ describe('Hero', () => {
     expect(document.querySelector('.hero-rotator')).toBeInTheDocument();
   });
 
-  it('describes studies at UTD, work at Actriant, and daRSVP', () => {
+  it('describes specialization and Co-Founder role at Actriant', () => {
     const { container } = render(<Hero />);
-
-    const utdLink = screen.getByRole('link', {
-      name: 'University of Texas at Dallas',
-    });
-    expect(utdLink).toHaveAttribute('href', 'https://www.utdallas.edu/');
-    expect(utdLink).toHaveClass('hero-highlight');
 
     const actriantLink = screen.getByRole('link', { name: 'Actriant' });
     expect(actriantLink).toHaveAttribute('href', 'https://actriant.org');
     expect(actriantLink).toHaveClass('hero-highlight');
 
-    const darsvpLink = screen.getByRole('link', { name: 'daRSVP' });
-    expect(darsvpLink).toHaveAttribute('href', '/writing/what-is-darsvp');
-    expect(darsvpLink).toHaveClass('hero-highlight');
-
     expect(container.querySelector('.hero-tagline')).toHaveTextContent(
-      "I'm an Artificial Intelligence and Analytics student at the University of Texas at Dallas, where I conduct financial research. I work at Actriant, helping businesses identify people problems and build technical solutions to solve them. Inventor and lead developer of daRSVP technology.",
+      "I'm a builder. I specialize in Artificial Intelligence, Business Analytics, and Operations Research. I am Co-Founder of Actriant and am currently helping businesses automate, optimize, and leverage emerging technologies.",
     );
   });
 
