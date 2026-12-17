@@ -51,21 +51,38 @@ export function tierFor(job: Position, positions: Position[]): JobTier {
   return 'primary';
 }
 
+function compareReverseChronological(a: Position, b: Position): number {
+  const aCurrent = !a.endDate;
+  const bCurrent = !b.endDate;
+  if (aCurrent !== bCurrent) {
+    return aCurrent ? -1 : 1;
+  }
+
+  const endOrder = (b.endDate ?? '').localeCompare(a.endDate ?? '');
+  if (endOrder !== 0) {
+    return endOrder;
+  }
+
+  return b.startDate.localeCompare(a.startDate);
+}
+
 export default function Experience({
   data,
   title = 'Experience',
 }: ExperienceProps) {
+  const sorted = [...data].sort(compareReverseChronological);
+
   return (
     <div className="experience">
       <div className="title">
         <h2>{title}</h2>
       </div>
       <div className="experience-spine">
-        {data.map((job) => (
+        {sorted.map((job) => (
           <Job
             data={job}
             key={`${job.name}-${job.position}`}
-            tier={tierFor(job, data)}
+            tier={tierFor(job, sorted)}
           />
         ))}
       </div>

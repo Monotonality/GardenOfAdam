@@ -58,6 +58,40 @@ describe('Experience', () => {
     ).toBe(true);
   });
 
+  it('renders jobs in reverse chronological order (current first, then newest endDate)', () => {
+    const unsorted = [
+      {
+        name: 'Older Internship',
+        position: 'Software Intern',
+        url: 'https://older.example',
+        startDate: '2026-05-01',
+        endDate: '2026-08-31',
+      },
+      {
+        name: 'Recent Role',
+        position: 'Researcher',
+        url: 'https://recent.example',
+        startDate: '2026-06-01',
+        endDate: '2026-12-31',
+      },
+      {
+        name: 'Current Role',
+        position: 'Co-Founder',
+        url: 'https://current.example',
+        startDate: '2026-12-01',
+      },
+    ];
+
+    render(<Experience data={unsorted} />);
+
+    const headings = screen
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent);
+    expect(headings[0]).toContain('Current Role');
+    expect(headings[1]).toContain('Recent Role');
+    expect(headings[2]).toContain('Older Internship');
+  });
+
   it('handles empty jobs array', () => {
     render(<Experience data={[]} />);
 
