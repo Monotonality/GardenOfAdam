@@ -53,11 +53,11 @@ const data: Project[] = [
   {
     slug: 'inkparse',
     title: 'InkParse',
-    subtitle: 'Lapidary Arts Jewelry · 1st Place, UTDSolv Consulting Expo',
+    subtitle: 'AI Strategy Consulting · Lapidary Arts',
     link: '/projects/inkparse/',
     image: '/images/projects/inkparse/adam-and-clients.jpg',
     date: '2026-12-15',
-    desc: 'Mobile-friendly human-in-the-loop OCR and business intelligence platform converting 50,000+ handwritten jewelry repair cards into a searchable PostgreSQL ledger—cutting digitization time by 59%, reaching 99.8% post-review fidelity, and projecting 503.3 recovered labor hours.',
+    desc: 'Engineered AI-vision data extraction systems and automated business intelligence pipelines to convert 50,000+ physical records into a searchable data warehouse enabling automated analytics insight regarding operations efficiency, customer lifetime value, predicted customer buying behavior, and more. Cut digitization labor costs by 59%, achieved 99.8% data extraction fidelity, and saved $13,000 in immediate labor cost.',
     tech: [
       'Next.js',
       'TypeScript',
