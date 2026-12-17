@@ -28,8 +28,12 @@ describe('about data', () => {
     expect(aboutMarkdown).toContain('Swimming');
   });
 
-  it('omits the removed travel section', () => {
-    expect(aboutMarkdown).not.toContain('# Travel / Geography');
+  it('places the travel section at the end of the page', () => {
+    expect(aboutMarkdown).toContain('# Travel / Geography');
+    expect(aboutMarkdown).toContain('Dallas, Texas');
+    expect(aboutMarkdown.indexOf('# I Dream Of')).toBeLessThan(
+      aboutMarkdown.indexOf('# Travel / Geography'),
+    );
   });
 
   it('contains the fun facts section', () => {

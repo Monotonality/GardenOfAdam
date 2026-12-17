@@ -1,10 +1,8 @@
 export const aboutMarkdown = `# Intro
 
-I'm a builder. I specialize in Artificial Intelligence, Business Analytics, and Operations Research. I am Co-Founder of [Actriant](https://actriant.org) and am currently helping businesses automate, optimize, and leverage emerging technologies.
+My name is Adam Jose Antonio Torres. If you haven't met me yet, I would describe myself as an eternal student, problem solver, and teacher. My personal philosophy on life is that a life well lived is one where you take every action, chase every end, and give 100% to every pursuit regardless of its purpose.
 
-I grew up moving between the U.S., New Zealand, and back again before Dallas became home for most of my childhood. I still move between art and engineering—the patience I learned with pastels and piano shows up when I'm debugging or mentoring someone through their first pull request. Most of what I build starts as a people problem: a studio running on memory and paper, a student council blind to its own budget, a team losing hours to friction no one had measured.
-
-The sections below are the longer version—how I got here, what I like, where I've been, and a few facts that never made it onto my résumé. If you want to work together, [say hello](/contact/).
+If you are looking for my professional credentials, check out [my resume](/resume/)!
 
 # Some History
 
@@ -52,4 +50,15 @@ The sections below are the longer version—how I got here, what I like, where I
 - Never running out of things to learn.
 - Being able to bench 225.
 - Meeting people who make me feel dumb.
+
+# Travel / Geography
+
+- I am originally from northwestern America—born there, raised for about a week before my family moved to Tennessee in 2006 and Utah in 2008.
+- In 2012, my dad moved us to New Zealand. We visited Australia and Japan that year.
+- In 2013, we moved back to the States and relocated to Dallas, Texas, which became my home for the next decade.
+- In 2015, I traveled to Mexico.
+- In 2016, I visited Canada and cut my face open near Niagara Falls.
+- In 2018, I traveled throughout Washington and Oregon.
+- In 2024, I lived in Spain with my two brothers and traveled Portugal.
+- In 2025, I moved back to Texas.
 `;

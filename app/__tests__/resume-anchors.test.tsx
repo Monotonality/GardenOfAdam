@@ -5,7 +5,6 @@ import Awards from '@/components/Resume/Awards';
 import Courses from '@/components/Resume/Courses';
 import Education from '@/components/Resume/Education';
 import Experience from '@/components/Resume/Experience';
-import References from '@/components/Resume/References';
 import Skills from '@/components/Resume/Skills';
 import awards from '@/data/resume/awards';
 import courses from '@/data/resume/courses';
@@ -21,7 +20,6 @@ const SECTIONS = [
   'education',
   'skills',
   'courses',
-  'references',
 ];
 
 /**
@@ -49,9 +47,6 @@ function renderResumeSections() {
       </section>
       <section id="courses">
         <Courses data={courses} />
-      </section>
-      <section id="references">
-        <References />
       </section>
     </>,
   );

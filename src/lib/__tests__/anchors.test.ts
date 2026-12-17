@@ -36,6 +36,7 @@ describe('createHeadingId', () => {
       ['I Like', 'i-like'],
       ['Fun Facts', 'fun-facts'],
       ['I Dream Of', 'i-dream-of'],
+      ['Travel / Geography', 'travel-geography'],
     ]);
   });
 });

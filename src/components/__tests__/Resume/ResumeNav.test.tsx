@@ -41,17 +41,13 @@ describe('ResumeNav', () => {
       'href',
       '#courses',
     );
-    expect(screen.getByRole('link', { name: /references/i })).toHaveAttribute(
-      'href',
-      '#references',
-    );
   });
 
-  it('renders 8 navigation links', () => {
+  it('renders 7 navigation links', () => {
     render(<ResumeNav />);
 
     const links = screen.getAllByRole('link');
-    expect(links.length).toBe(8);
+    expect(links.length).toBe(7);
   });
 
   it('has correct CSS class', () => {
