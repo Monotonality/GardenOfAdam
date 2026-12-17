@@ -159,11 +159,13 @@ describe('AviteHostConsole', () => {
       await screen.findByText('Added 1 guest in "Group A".'),
     ).toBeInTheDocument();
 
-    const rowGroupInput = screen.getByLabelText('Group for Alex Rivera');
-    expect(rowGroupInput).toHaveValue('Group A');
+    const rowGroupSelect = screen.getByLabelText('Group for Alex Rivera');
+    expect(rowGroupSelect).toHaveValue('Group A');
 
-    fireEvent.change(rowGroupInput, { target: { value: 'Group B' } });
-    fireEvent.blur(rowGroupInput);
+    fireEvent.change(rowGroupSelect, { target: { value: '__new__' } });
+    const newGroupInput = screen.getByLabelText('New group for Alex Rivera');
+    fireEvent.change(newGroupInput, { target: { value: 'Group B' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       const groupCall = fetchSpy.mock.calls.find(([url]) =>
@@ -175,5 +177,9 @@ describe('AviteHostConsole', () => {
         p_group_name: 'Group B',
       });
     });
+
+    expect(
+      screen.getByLabelText('Friend Group (optional)'),
+    ).toBeInTheDocument();
   });
 });
