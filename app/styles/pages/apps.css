@@ -3,27 +3,32 @@
    Web apps and interactive tools index
    ======================================== */
 
-.apps-page {
+.apps-page,
+.placeholder-page {
   max-width: var(--measure-page);
 }
 
-.apps-header {
+.apps-header,
+.placeholder-header {
   margin-bottom: 2.5rem;
   padding-bottom: 1.5rem;
   border-bottom: var(--rule-strong) solid var(--color-fg-bold);
 }
 
-.apps-header .page-subtitle {
+.apps-header .page-subtitle,
+.placeholder-header .page-subtitle {
   margin-bottom: 0;
 }
 
-.apps-empty {
+.apps-empty,
+.placeholder-empty {
   padding: 2rem 0;
   border-bottom: var(--rule) solid var(--color-border);
   max-width: var(--measure-read);
 }
 
-.apps-empty-kicker {
+.apps-empty-kicker,
+.placeholder-empty-kicker {
   margin: 0 0 0.75rem;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
@@ -33,7 +38,8 @@
   color: var(--color-fg-light);
 }
 
-.apps-empty-copy {
+.apps-empty-copy,
+.placeholder-empty-copy {
   margin: 0;
   font-size: var(--text-md);
   line-height: var(--leading-normal);

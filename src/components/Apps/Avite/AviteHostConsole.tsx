@@ -388,9 +388,9 @@ export default function AviteHostConsole() {
     return (
       <div className="avite-shell">
         <nav className="avite-topbar">
-          <Link href="/apps/avite/" className="avite-back-link">
+          <a href="/apps/avite/" className="avite-back-link">
             ← Back to Avite
-          </Link>
+          </a>
         </nav>
         <section className="avite-panel avite-auth-panel">
           <p className="avite-kicker">AVITE HOST CONSOLE</p>
@@ -429,9 +429,9 @@ export default function AviteHostConsole() {
   return (
     <div className="avite-shell">
       <nav className="avite-topbar">
-        <Link href="/apps/avite/" className="avite-back-link">
+        <a href="/apps/avite/" className="avite-back-link">
           ← Upcoming Events
-        </Link>
+        </a>
         <div className="avite-topbar-actions">
           <span className="avite-tag">
             {authResult.access === 'master' ? 'Master Host' : 'Event Host Link'}

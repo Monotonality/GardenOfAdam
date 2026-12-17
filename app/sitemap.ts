@@ -23,6 +23,7 @@ const ROUTE_META: Record<
   '/gallery': { changeFrequency: 'monthly', priority: 0.7 },
   '/apps': { changeFrequency: 'weekly', priority: 0.8 },
   '/projects': { changeFrequency: 'monthly', priority: 0.8 },
+  '/research': { changeFrequency: 'monthly', priority: 0.8 },
   '/stats': { changeFrequency: 'weekly', priority: 0.5 },
   '/contact': { changeFrequency: 'yearly', priority: 0.5 },
 };

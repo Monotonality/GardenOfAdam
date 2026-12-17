@@ -194,9 +194,9 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
             browse upcoming events.
           </p>
           <div className="avite-actions-row">
-            <Link href="/apps/avite/" className="button">
+            <a href="/apps/avite/" className="button">
               Browse upcoming events
-            </Link>
+            </a>
           </div>
         </div>
       </div>
@@ -210,9 +210,9 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
           <h1 className="avite-section-title">Could not load invite</h1>
           <p className="avite-section-copy">{error || 'Unexpected error.'}</p>
           <div className="avite-actions-row">
-            <Link href="/apps/avite/" className="button button-secondary">
+            <a href="/apps/avite/" className="button button-secondary">
               Back to Avite
-            </Link>
+            </a>
           </div>
         </div>
       </div>
@@ -255,9 +255,9 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
   return (
     <div className="avite-shell">
       <nav className="avite-topbar" aria-label="Avite navigation">
-        <Link href="/apps/avite/" className="avite-back-link">
+        <a href="/apps/avite/" className="avite-back-link">
           ← All events
-        </Link>
+        </a>
         <div className="avite-topbar-actions">
           <button
             type="button"
@@ -377,9 +377,12 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
             aria-labelledby="avite-lookup-heading"
           >
             <div className="avite-panel-header">
-              <h2 id="avite-lookup-heading" className="avite-section-title">
-                Find Your Name &amp; RSVP
-              </h2>
+              <div>
+                <h2 id="avite-lookup-heading" className="avite-section-title">
+                  Find Your Name &amp; RSVP
+                </h2>
+                <p className="avite-section-copy">Click on your name to RSVP</p>
+              </div>
               {selfGuest && (
                 <button
                   type="button"
