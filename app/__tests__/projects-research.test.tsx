@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import Awards from '@/components/Resume/Awards';
+import awards from '@/data/resume/awards';
 import ProjectDetailPage from '../projects/[slug]/page';
 import ProjectsPage from '../projects/page';
 import ResearchPage from '../research/page';
@@ -32,6 +34,9 @@ describe('Projects and Research pages', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'InkParse' }),
     ).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/UTDSolv Consulting Competition Expo/i).length,
+    ).toBeGreaterThanOrEqual(2);
 
     const images = Array.from(
       document.querySelectorAll('.case-study-figure img'),
@@ -94,5 +99,19 @@ describe('Projects and Research pages', () => {
     for (const link of caseLinks) {
       expect(link).toHaveAttribute('href', '/projects/inkparse');
     }
+  });
+
+  it('links UTDSolv Consulting Competition on the resume awards section to InkParse', () => {
+    render(<Awards data={awards} />);
+
+    const titleLink = screen.getByRole('link', {
+      name: 'UTDSolv Consulting Competition',
+    });
+    expect(titleLink).toHaveAttribute('href', '/projects/inkparse');
+
+    const ctaLink = screen.getByRole('link', {
+      name: /view inkparse case study/i,
+    });
+    expect(ctaLink).toHaveAttribute('href', '/projects/inkparse');
   });
 });
