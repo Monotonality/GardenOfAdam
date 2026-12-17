@@ -356,7 +356,7 @@
   line-height: var(--leading-normal);
   margin-bottom: 0.6rem;
   padding-left: 1.25rem;
-  color: var(--color-fg-light);
+  color: var(--color-fg);
 }
 
 .jobs-container .points li::before,
