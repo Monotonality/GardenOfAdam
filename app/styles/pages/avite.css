@@ -128,6 +128,12 @@
   color: var(--color-fg-bold);
 }
 
+.avite-detail-cell strong.avite-countdown-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-signal);
+}
+
 .avite-text-link {
   display: inline-block;
   width: fit-content;

@@ -8,6 +8,7 @@ import {
   buildIcsContent,
   computeEventStats,
   filterGuests,
+  formatCountdown,
   getUniqueGuestGroups,
   groupGuestsByGroup,
   isSafeHttpUrl,
@@ -186,5 +187,52 @@ describe('avite utilities', () => {
     expect(csv).toContain('Group A');
     expect(csv).toContain('drinks; cash; other');
     expect(csv).toContain('Ice & Solo cups');
+  });
+
+  it('formats countdowns before, during, and after an event', () => {
+    const start = '2026-12-31T20:00:00Z';
+    const end = '2027-01-01T01:00:00Z';
+
+    expect(
+      formatCountdown(
+        start,
+        end,
+        new Date('2026-12-29T18:30:15Z').getTime(),
+        true,
+      ),
+    ).toEqual({
+      label: 'Countdown',
+      text: '2d 01h 29m 45s',
+      isLive: true,
+    });
+
+    expect(
+      formatCountdown(
+        start,
+        end,
+        new Date('2026-12-29T18:30:15Z').getTime(),
+        false,
+      ),
+    ).toEqual({
+      label: 'Countdown',
+      text: '2d 01h 29m',
+      isLive: true,
+    });
+
+    expect(
+      formatCountdown(start, end, new Date('2026-12-31T21:00:00Z').getTime()),
+    ).toEqual({
+      label: 'Status',
+      text: 'Happening now',
+      isLive: true,
+    });
+
+    expect(
+      formatCountdown(start, end, new Date('2027-01-01T02:00:00Z').getTime()),
+    ).toEqual({
+      label: 'Status',
+      text: 'Ended',
+      isLive: false,
+    });
   });
 });

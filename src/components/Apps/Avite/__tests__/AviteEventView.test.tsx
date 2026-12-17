@@ -147,6 +147,8 @@ describe('Avite event and directory views', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Rooftop Bash' }),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/AVITE · HOSTED BY/i)).not.toBeInTheDocument();
+    expect(screen.getByText('Countdown')).toBeInTheDocument();
 
     const lookupSection = screen.getByRole('region', {
       name: 'Find Your Name & RSVP',

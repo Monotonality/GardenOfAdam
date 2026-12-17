@@ -21,6 +21,7 @@ import {
   STATUS_LABELS,
 } from '@/lib/avite';
 import AviteCommentWall from './AviteCommentWall';
+import AviteCountdown from './AviteCountdown';
 import AviteGuestRoster from './AviteGuestRoster';
 import AviteRsvpModal from './AviteRsvpModal';
 
@@ -273,9 +274,6 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
       )}
 
       <header className="avite-event-header">
-        <p className="avite-kicker">
-          AVITE · HOSTED BY {event.host_name.toUpperCase()}
-        </p>
         <h1 className="page-title avite-event-title">{event.title}</h1>
 
         <dl className="avite-details-grid">
@@ -286,6 +284,8 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
               <span>{timeLabel}</span>
             </dd>
           </div>
+
+          <AviteCountdown startsAt={event.starts_at} endsAt={event.ends_at} />
 
           {event.location_name && (
             <div className="avite-detail-cell">

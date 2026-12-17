@@ -574,6 +574,54 @@ export function isSafeHttpUrl(url: string | null | undefined): boolean {
   }
 }
 
+export interface CountdownReading {
+  label: 'Countdown' | 'Status';
+  text: string;
+  isLive: boolean;
+}
+
+export function formatCountdown(
+  startsAt: string,
+  endsAt: string | null,
+  nowMs: number,
+  includeSeconds = true,
+): CountdownReading {
+  const startMs = new Date(startsAt).getTime();
+  if (Number.isNaN(startMs)) {
+    return { label: 'Status', text: 'Scheduled', isLive: false };
+  }
+
+  const endMs = endsAt
+    ? new Date(endsAt).getTime()
+    : startMs + 12 * 60 * 60 * 1000;
+
+  if (nowMs >= startMs) {
+    if (!Number.isNaN(endMs) && nowMs > endMs) {
+      return { label: 'Status', text: 'Ended', isLive: false };
+    }
+    return { label: 'Status', text: 'Happening now', isLive: true };
+  }
+
+  const totalSeconds = Math.max(0, Math.floor((startMs - nowMs) / 1000));
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const parts: string[] = [];
+  if (days > 0) parts.push(`${days}d`);
+  if (days > 0 || hours > 0) parts.push(`${pad(hours)}h`);
+  parts.push(`${pad(minutes)}m`);
+  if (includeSeconds) parts.push(`${pad(seconds)}s`);
+
+  return {
+    label: 'Countdown',
+    text: parts.join(' '),
+    isLive: true,
+  };
+}
+
 export function formatEventDateRange(
   startsAt: string,
   endsAt: string | null,
