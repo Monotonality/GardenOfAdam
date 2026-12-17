@@ -12,6 +12,7 @@ import { metadata as contactMetadata } from '../contact/page';
 import { metadata as notFoundMetadata } from '../not-found';
 import { metadata as homeMetadata } from '../page';
 import { metadata as projectsMetadata } from '../projects/page';
+import { metadata as researchMetadata } from '../research/page';
 import { metadata as resumeMetadata } from '../resume/page';
 import { metadata as statsMetadata } from '../stats/page';
 import { generateMetadata as generatePostMetadata } from '../writing/[slug]/page';
@@ -33,7 +34,8 @@ describe('page metadata', () => {
     ['apps', appsMetadata, `${SITE_URL}/apps/`],
     ['gardener', gardenerMetadata, `${SITE_URL}/apps/gardener/`],
     ['contact', contactMetadata, `${SITE_URL}/contact/`],
-    ['archive', projectsMetadata, `${SITE_URL}/projects/`],
+    ['projects', projectsMetadata, `${SITE_URL}/projects/`],
+    ['research', researchMetadata, `${SITE_URL}/research/`],
     ['resume', resumeMetadata, `${SITE_URL}/resume/`],
     ['stats', statsMetadata, `${SITE_URL}/stats/`],
     ['writing', writingMetadata, `${SITE_URL}/writing/`],
@@ -50,7 +52,8 @@ describe('page metadata', () => {
     ['apps', appsMetadata],
     ['gardener', gardenerMetadata],
     ['contact', contactMetadata],
-    ['archive', projectsMetadata],
+    ['projects', projectsMetadata],
+    ['research', researchMetadata],
     ['resume', resumeMetadata],
     ['stats', statsMetadata],
     ['writing', writingMetadata],
@@ -69,7 +72,8 @@ describe('page metadata', () => {
     ['apps', appsMetadata],
     ['gardener', gardenerMetadata],
     ['contact', contactMetadata],
-    ['archive', projectsMetadata],
+    ['projects', projectsMetadata],
+    ['research', researchMetadata],
     ['resume', resumeMetadata],
     ['stats', statsMetadata],
     ['writing', writingMetadata],
@@ -92,7 +96,8 @@ describe('page metadata', () => {
     ['apps', appsMetadata, `${SITE_URL}/apps/`],
     ['gardener', gardenerMetadata, `${SITE_URL}/apps/gardener/`],
     ['contact', contactMetadata, `${SITE_URL}/contact/`],
-    ['archive', projectsMetadata, `${SITE_URL}/projects/`],
+    ['projects', projectsMetadata, `${SITE_URL}/projects/`],
+    ['research', researchMetadata, `${SITE_URL}/research/`],
     ['resume', resumeMetadata, `${SITE_URL}/resume/`],
     ['stats', statsMetadata, `${SITE_URL}/stats/`],
     ['writing', writingMetadata, `${SITE_URL}/writing/`],

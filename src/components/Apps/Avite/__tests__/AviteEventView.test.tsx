@@ -157,9 +157,15 @@ describe('Avite event and directory views', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Plus Ones')).toBeInTheDocument();
 
+    const backLink = screen.getByRole('link', { name: /all events/i });
+    expect(backLink).toHaveAttribute('href', '/apps/avite/');
+
     const lookupSection = screen.getByRole('region', {
       name: 'Find Your Name & RSVP',
     });
+    expect(
+      within(lookupSection).getByText('Click on your name to RSVP'),
+    ).toBeInTheDocument();
     expect(
       within(lookupSection).getByRole('heading', { name: 'Group A' }),
     ).toBeInTheDocument();

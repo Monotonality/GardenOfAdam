@@ -69,10 +69,9 @@ describe('Hamburger', () => {
     // Check for navigation links
     expect(screen.getByRole('link', { name: /about/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /resume/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /projects/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /research/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /contact/i })).toBeInTheDocument();
-    expect(
-      screen.queryByRole('link', { name: /archive/i }),
-    ).not.toBeInTheDocument();
   });
 
   it('closes menu when a link is clicked', () => {

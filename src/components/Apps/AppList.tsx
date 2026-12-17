@@ -20,9 +20,8 @@ export default function AppList({ apps }: AppListProps) {
         <p className="apps-empty-kicker">Nothing connected yet</p>
         <p className="apps-empty-copy">
           Web apps and interactive tools will appear here as they are connected.
-          In the meantime, you can browse earlier experiments in the{' '}
-          <Link href="/projects/">archive</Link> or read essays under{' '}
-          <Link href="/writing/">writing</Link>.
+          In the meantime, you can check <Link href="/projects/">projects</Link>{' '}
+          or read essays under <Link href="/writing/">writing</Link>.
         </p>
       </div>
     );

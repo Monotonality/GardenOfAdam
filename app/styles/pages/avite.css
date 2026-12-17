@@ -36,6 +36,8 @@
 
 /* Top bar */
 .avite-topbar {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -54,6 +56,10 @@
 }
 
 .avite-back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.25rem 0.5rem 0.25rem 0;
   font-family: var(--font-mono);
   font-size: var(--text-ui);
   letter-spacing: var(--tracking-wide);

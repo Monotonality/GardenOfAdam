@@ -25,7 +25,7 @@ describe('apps page', () => {
     render(<AppList apps={[]} />);
 
     expect(screen.getByText('Nothing connected yet')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'archive' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'projects' })).toHaveAttribute(
       'href',
       '/projects',
     );

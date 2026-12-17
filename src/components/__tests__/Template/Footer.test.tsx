@@ -46,11 +46,13 @@ describe('Footer', () => {
       'href',
       '/resume',
     );
-    // Labelled "Archive" to match the nav and the page's own heading;
-    // the route stays /projects.
-    expect(screen.getByRole('link', { name: /archive/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /projects/i })).toHaveAttribute(
       'href',
       '/projects',
+    );
+    expect(screen.getByRole('link', { name: /research/i })).toHaveAttribute(
+      'href',
+      '/research',
     );
     expect(screen.getByRole('link', { name: /contact/i })).toHaveAttribute(
       'href',

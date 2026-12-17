@@ -18,7 +18,8 @@ const ROUTE_TITLES: Record<string, string> = {
   '/apps/': 'Apps',
   '/apps/gardener/': 'Gardener',
   '/stats/': 'Stats',
-  '/projects/': 'Archive',
+  '/projects/': 'Projects',
+  '/research/': 'Research',
   '/contact/': 'Contact',
 };
 

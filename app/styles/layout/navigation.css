@@ -27,7 +27,7 @@
    mono, uppercase, wide-tracked, and small. */
 .nav-links {
   display: none;
-  gap: 1.75rem;
+  gap: clamp(0.85rem, 1.5vw, 1.75rem);
   align-items: center;
 }
 
