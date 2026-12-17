@@ -62,7 +62,7 @@ export function personNode(): SchemaNode {
     .filter((item) => !item.link.startsWith('mailto:'))
     .map((item) => item.link);
 
-  const currentJob = work[0];
+  const currentJob = work.find((job) => !job.endDate) ?? work[0];
 
   const [givenName, ...familyParts] = AUTHOR_NAME.split(' ');
   const familyName = familyParts.join(' ');

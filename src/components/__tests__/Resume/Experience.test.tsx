@@ -58,38 +58,38 @@ describe('Experience', () => {
     ).toBe(true);
   });
 
-  it('renders jobs in reverse chronological order (current first, then newest endDate)', () => {
-    const unsorted = [
+  it('preserves the configured order of jobs', () => {
+    const ordered = [
       {
-        name: 'Older Internship',
+        name: 'First Entry',
         position: 'Software Intern',
-        url: 'https://older.example',
+        url: 'https://first.example',
         startDate: '2026-05-01',
         endDate: '2026-08-31',
       },
       {
-        name: 'Recent Role',
+        name: 'Second Entry',
         position: 'Researcher',
-        url: 'https://recent.example',
+        url: 'https://second.example',
         startDate: '2026-06-01',
         endDate: '2026-12-31',
       },
       {
-        name: 'Current Role',
+        name: 'Third Entry',
         position: 'Co-Founder',
-        url: 'https://current.example',
+        url: 'https://third.example',
         startDate: '2026-12-01',
       },
     ];
 
-    render(<Experience data={unsorted} />);
+    render(<Experience data={ordered} />);
 
     const headings = screen
       .getAllByRole('heading', { level: 3 })
       .map((heading) => heading.textContent);
-    expect(headings[0]).toContain('Current Role');
-    expect(headings[1]).toContain('Recent Role');
-    expect(headings[2]).toContain('Older Internship');
+    expect(headings[0]).toContain('First Entry');
+    expect(headings[1]).toContain('Second Entry');
+    expect(headings[2]).toContain('Third Entry');
   });
 
   it('handles empty jobs array', () => {
