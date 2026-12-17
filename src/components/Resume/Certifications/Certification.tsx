@@ -20,7 +20,7 @@ export default function Certification({ data }: CertificationProps) {
             ·{' '}
           </span>
           <time dateTime={issueDate}>
-            Issued {dayjs(issueDate).format('MMMM YYYY')}
+            Issued {dayjs(issueDate).format('MMM YYYY')}
           </time>
         </p>
       </header>

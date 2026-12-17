@@ -32,8 +32,8 @@ describe('Job', () => {
   it('formats date range correctly', () => {
     render(<Job data={mockJob} />);
 
-    expect(screen.getByText(/january 2020/i)).toBeInTheDocument();
-    expect(screen.getByText(/june 2023/i)).toBeInTheDocument();
+    expect(screen.getByText(/jan 2020/i)).toBeInTheDocument();
+    expect(screen.getByText(/jun 2023/i)).toBeInTheDocument();
   });
 
   it('shows Present for current job (no end date)', () => {

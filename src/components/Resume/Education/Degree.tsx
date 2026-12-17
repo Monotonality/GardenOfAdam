@@ -34,14 +34,14 @@ export default function Degree({ data }: DegreeProps) {
         {hasRange ? (
           <p className="daterange degree-daterange">
             <time dateTime={startDate}>
-              {dayjs(startDate).format('MMMM YYYY')}
+              {dayjs(startDate).format('MMM YYYY')}
             </time>
             <span className="daterange-sep" aria-hidden="true">
               {' '}
               –{' '}
             </span>
             <span className="sr-only"> to </span>
-            <time dateTime={endDate}>{dayjs(endDate).format('MMMM YYYY')}</time>
+            <time dateTime={endDate}>{dayjs(endDate).format('MMM YYYY')}</time>
           </p>
         ) : (
           <p className="school">

@@ -34,7 +34,7 @@ describe('Certifications', () => {
     expect(
       screen.getByRole('link', { name: /project management institute/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/july 2026/i)).toBeInTheDocument();
-    expect(screen.getByText(/january 2023/i)).toBeInTheDocument();
+    expect(screen.getByText(/jul 2026/i)).toBeInTheDocument();
+    expect(screen.getByText(/jan 2023/i)).toBeInTheDocument();
   });
 });
