@@ -102,11 +102,6 @@
     font-size: 22pt;
   }
 
-  .resume-summary {
-    font-size: 10pt;
-    max-width: none;
-  }
-
   .resume-content {
     gap: 1.5rem;
     padding-top: 1rem;

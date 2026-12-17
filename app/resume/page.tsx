@@ -53,12 +53,6 @@ export default function ResumePage() {
       <section className="resume-page">
         <header className="resume-header">
           <h1 className="resume-title">Resume</h1>
-          <p className="resume-summary">
-            I&apos;m a builder. I specialize in Artificial Intelligence,
-            Business Analytics, and Operations Research. I am Co-Founder of{' '}
-            <a href="https://actriant.org">Actriant</a> and am currently helping
-            businesses automate, optimize, and leverage emerging technologies.
-          </p>
           {/* Print-only, but real markup rather than CSS `content`, so it is
               selectable, linkable, and reads from the shared profile. The
               screen layout carries these in the footer, which print hides. */}
