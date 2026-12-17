@@ -16,13 +16,14 @@ const awards: Award[] = [
   },
   {
     title: 'Nash Leadership Award',
+    subtitle: 'Nash Fellowship Program',
     highlights: [
       'Selected for exemplary leadership amongst a cohort of 30+ student leaders for my academic and managerial impact at the Applied AI Research Labs at the University of Texas at Dallas.',
     ],
   },
   {
-    title: 'Owlie Award',
-    subtitle: 'Student Impact',
+    title: 'Owlie Award, Student Impact',
+    subtitle: 'Naveen Jindal School of Management',
     highlights: [
       "Built and deployed an Enterprise Resource Planning (ERP) platform supporting volunteer tracking, financial requests, and committee management for the Undergraduate Dean's Council (UGDC), serving 6,300+ students.",
     ],
