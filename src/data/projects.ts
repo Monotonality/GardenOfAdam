@@ -22,6 +22,7 @@ export interface ProjectCaseStudy {
   client: string;
   location: string;
   role: string;
+  recognition?: string;
   team: string[];
   headline: string;
   metrics: ProjectMetric[];
@@ -52,11 +53,11 @@ const data: Project[] = [
   {
     slug: 'inkparse',
     title: 'InkParse',
-    subtitle: 'Lapidary Arts Jewelry · Multimodal AI & Operations',
+    subtitle: 'AI Strategy Consulting · Lapidary Arts',
     link: '/projects/inkparse/',
     image: '/images/projects/inkparse/adam-and-clients.jpg',
     date: '2026-12-15',
-    desc: 'Mobile-friendly human-in-the-loop OCR and business intelligence platform converting 50,000+ handwritten jewelry repair cards into a searchable PostgreSQL ledger—cutting digitization time by 59%, reaching 99.8% post-review fidelity, and projecting 503.3 recovered labor hours.',
+    desc: 'Engineered AI-vision data extraction systems and automated business intelligence pipelines to convert 50,000+ physical records into a searchable data warehouse enabling automated analytics insight regarding operations efficiency, customer lifetime value, predicted customer buying behavior, and more. Cut digitization labor costs by 59%, achieved 99.8% data extraction fidelity, and saved $13,000 in immediate labor cost.',
     tech: [
       'Next.js',
       'TypeScript',
@@ -72,6 +73,8 @@ const data: Project[] = [
       client: 'Lapidary Arts Jewelry',
       location: 'Plano, TX',
       role: 'Project Manager & Lead Researcher',
+      recognition:
+        '1st Place, UTDSolv Consulting Competition Expo (145 teams · 700+ students)',
       team: [
         'Adam Torres (Project Manager & AI Engineer)',
         'Varsha Janumpally (Data Analyst & UI/UX)',
@@ -128,6 +131,7 @@ const data: Project[] = [
       problemParagraphs: [
         'Founded in 1976, Lapidary Arts Jewelry has crafted custom jewelry and restorations in Plano and Dallas for five decades while running service intake on handwritten paper tickets. Over 50,000 historical repair cards sat unindexed in cold storage.',
         'Finding an old repair ticket or checking prior pricing forced employees into a linear physical search across storage boxes—averaging over two minutes per lookup in a small pilot stack and scaling past 52 minutes at full archive volume—while customer lifetime value, repeat-visit behavior, and service-line profitability remained trapped on paper.',
+        'Developed as a UT Dallas consulting capstone (BPS 4395) and judged against real commercial impact, this engagement won 1st Place at the UTDSolv Consulting Competition Expo—outperforming 700+ students across 145 consulting teams for technical innovation and measurable client ROI.',
       ],
       architectureParagraphs: [
         'We engineered InkParse as a password-gated, mobile-first Next.js application backed by Supabase PostgreSQL so store staff can photograph intake cards straight from a phone, tablet, or workstation. Images route server-side through OpenRouter to Qwen 3.8 Omni Flash tuned for cursive handwriting and jewelry terminology across six structured fields: Client Name, Phone Number, Date, Date Promised, Instructions, and Price.',

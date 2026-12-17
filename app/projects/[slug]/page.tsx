@@ -125,6 +125,12 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               <dt>Role</dt>
               <dd>{caseStudy.role}</dd>
             </div>
+            {caseStudy.recognition && (
+              <div>
+                <dt>Recognition</dt>
+                <dd>{caseStudy.recognition}</dd>
+              </div>
+            )}
           </dl>
 
           {project.tech && project.tech.length > 0 && (

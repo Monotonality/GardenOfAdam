@@ -445,6 +445,18 @@
   color: var(--color-fg-bold);
 }
 
+.award-title-link {
+  color: var(--color-fg-bold);
+  text-decoration: none;
+  background-image: none;
+  width: fit-content;
+}
+
+.award-title-link:hover,
+.award-title-link:focus-visible {
+  color: var(--color-accent);
+}
+
 .award-subtitle {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
@@ -452,6 +464,27 @@
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--color-fg-light);
+}
+
+.award-link-row {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.award-link {
+  font-family: var(--font-mono);
+  font-size: var(--text-ui);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-accent);
+  text-decoration: none;
+  background-image: none;
+}
+
+.award-link:hover,
+.award-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ========================================

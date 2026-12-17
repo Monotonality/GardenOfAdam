@@ -1,6 +1,8 @@
 export interface Award {
   title: string;
   subtitle?: string;
+  link?: string;
+  linkLabel?: string;
   highlights: string[];
 }
 
@@ -8,6 +10,8 @@ const awards: Award[] = [
   {
     title: 'UTDSolv Consulting Competition',
     subtitle: '1st Place, Project Manager',
+    link: '/projects/inkparse/',
+    linkLabel: 'View InkParse Case Study →',
     highlights: [
       'Outperformed 700+ students across 145 consulting teams in innovation and client impact through a strategic engagement for Lapidary Arts Jewelry.',
       'Engineered InkParse, an AI-vision and data extraction platform that digitized 50,000+ physical records into a structured database to forecast customer buying behavior, uncover service-delivery bottlenecks, and optimize pricing strategy.',

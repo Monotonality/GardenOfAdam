@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import type { Award } from '@/data/resume/awards';
 
 interface AwardsProps {
@@ -14,7 +16,13 @@ export default function Awards({ data }: AwardsProps) {
         <article className="award-container" key={award.title}>
           <header>
             <h3>
-              <span className="award-title">{award.title}</span>
+              {award.link ? (
+                <Link href={award.link} className="award-title-link">
+                  {award.title}
+                </Link>
+              ) : (
+                <span className="award-title">{award.title}</span>
+              )}
               {award.subtitle ? (
                 <span className="award-subtitle">{award.subtitle}</span>
               ) : null}
@@ -26,6 +34,13 @@ export default function Awards({ data }: AwardsProps) {
                 <li key={highlight}>{highlight}</li>
               ))}
             </ul>
+          ) : null}
+          {award.link ? (
+            <p className="award-link-row">
+              <Link href={award.link} className="award-link">
+                {award.linkLabel ?? 'View case study →'}
+              </Link>
+            </p>
           ) : null}
         </article>
       ))}
