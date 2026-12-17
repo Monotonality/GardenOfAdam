@@ -22,6 +22,16 @@ const PATTERNS: Array<{
   pattern: RegExp;
   label: (match: RegExpMatchArray) => string;
 }> = [
+  // "Today: Co-Founder of Actriant Solutions..."
+  {
+    pattern: /^Today:\s+/i,
+    label: () => 'Today',
+  },
+  // "Age 5: Started classical piano..."
+  {
+    pattern: /^Age\s+(\d{1,2}):\s+/i,
+    label: (m) => `Age ${m[1]}`,
+  },
   // "At 14 - 17, I played a lot of video games."
   {
     pattern: /^At\s+(\d{1,2})\s*[-–—]\s*(\d{1,2}),\s+/i,

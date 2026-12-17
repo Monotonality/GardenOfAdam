@@ -10,13 +10,16 @@ describe('about data', () => {
 
   it('contains the intro section', () => {
     expect(aboutMarkdown).toContain('# Intro');
-    expect(aboutMarkdown).toContain('University of Texas at Dallas');
     expect(aboutMarkdown).toContain('Actriant');
   });
 
-  it('contains the history section', () => {
+  it('contains the history section in reverse chronological order', () => {
     expect(aboutMarkdown).toContain('# Some History');
-    expect(aboutMarkdown).toContain('Apollo');
+    expect(aboutMarkdown).toContain('UT Dallas');
+    expect(aboutMarkdown).toContain('Motorola Solutions');
+    expect(aboutMarkdown.indexOf('- Today:')).toBeLessThan(
+      aboutMarkdown.indexOf('- Age 5:'),
+    );
   });
 
   it('contains the likes section', () => {
@@ -25,9 +28,8 @@ describe('about data', () => {
     expect(aboutMarkdown).toContain('Swimming');
   });
 
-  it('contains the travel section', () => {
-    expect(aboutMarkdown).toContain('# Travel / Geography');
-    expect(aboutMarkdown).toContain('Dallas, Texas');
+  it('omits the removed travel section', () => {
+    expect(aboutMarkdown).not.toContain('# Travel / Geography');
   });
 
   it('contains the fun facts section', () => {
@@ -45,7 +47,7 @@ describe('about data', () => {
     const links = aboutMarkdown.match(linkRegex);
 
     expect(links).not.toBeNull();
-    expect(links!.length).toBeGreaterThan(10);
+    expect(links!.length).toBeGreaterThanOrEqual(8);
   });
 
   it('contains properly formatted headers', () => {
@@ -54,6 +56,6 @@ describe('about data', () => {
     const headers = aboutMarkdown.match(headerRegex);
 
     expect(headers).not.toBeNull();
-    expect(headers!.length).toBeGreaterThan(5);
+    expect(headers!.length).toBeGreaterThanOrEqual(5);
   });
 });

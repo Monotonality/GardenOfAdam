@@ -63,8 +63,28 @@ describe('extractLogMarker', () => {
     ).toBeNull();
   });
 
+  it('lifts colon-delimited Age and Today markers', () => {
+    expect(
+      extractLogMarker(
+        'Age 5: Started classical piano and watched my dad play.',
+      ),
+    ).toEqual({
+      marker: 'Age 5',
+      rest: 'Started classical piano and watched my dad play.',
+    });
+
+    expect(
+      extractLogMarker('Today: Co-Founder of Actriant Solutions.'),
+    ).toEqual({
+      marker: 'Today',
+      rest: 'Co-Founder of Actriant Solutions.',
+    });
+  });
+
   it('rejects a marker with nothing left after it', () => {
     expect(extractLogMarker('At 20, ')).toBeNull();
+    expect(extractLogMarker('Age 5: ')).toBeNull();
+    expect(extractLogMarker('Today: ')).toBeNull();
     expect(extractLogMarker('In 2016, ')).toBeNull();
   });
 
