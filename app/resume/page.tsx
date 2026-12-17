@@ -13,6 +13,7 @@ import profile from '@/data/profile.json';
 import certifications from '@/data/resume/certifications';
 import courses from '@/data/resume/courses';
 import degrees from '@/data/resume/degrees';
+import leadership from '@/data/resume/leadership';
 import { categories, skills } from '@/data/resume/skills';
 import work from '@/data/resume/work';
 import { createPageMetadata } from '@/lib/metadata';
@@ -79,6 +80,10 @@ export default function ResumePage() {
         <div className="resume-content">
           <section id="experience" className="resume-section">
             <Experience data={work} />
+          </section>
+
+          <section id="leadership" className="resume-section">
+            <Experience data={leadership} title="Leadership" />
           </section>
 
           <section id="education" className="resume-section">

@@ -4,6 +4,7 @@ import Job, { type JobTier } from './Experience/Job';
 
 interface ExperienceProps {
   data: Position[];
+  title?: string;
 }
 
 /** Year before which a role is treated as student-era. */
@@ -50,11 +51,14 @@ export function tierFor(job: Position, positions: Position[]): JobTier {
   return 'primary';
 }
 
-export default function Experience({ data }: ExperienceProps) {
+export default function Experience({
+  data,
+  title = 'Experience',
+}: ExperienceProps) {
   return (
     <div className="experience">
       <div className="title">
-        <h2>Experience</h2>
+        <h2>{title}</h2>
       </div>
       <div className="experience-spine">
         {data.map((job) => (

@@ -8,10 +8,18 @@ import References from '@/components/Resume/References';
 import Skills from '@/components/Resume/Skills';
 import courses from '@/data/resume/courses';
 import degrees from '@/data/resume/degrees';
+import leadership from '@/data/resume/leadership';
 import { categories, skills } from '@/data/resume/skills';
 import work from '@/data/resume/work';
 
-const SECTIONS = ['experience', 'education', 'skills', 'courses', 'references'];
+const SECTIONS = [
+  'experience',
+  'leadership',
+  'education',
+  'skills',
+  'courses',
+  'references',
+];
 
 /**
  * The section components used to render their own `<div class="link-to" id>`
@@ -23,6 +31,9 @@ function renderResumeSections() {
     <>
       <section id="experience">
         <Experience data={work} />
+      </section>
+      <section id="leadership">
+        <Experience data={leadership} title="Leadership" />
       </section>
       <section id="education">
         <Education data={degrees} />
