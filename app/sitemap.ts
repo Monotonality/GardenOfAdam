@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 
 import { getInternalAppSlugs } from '@/data/apps';
 import { getGalleryCollectionSlugs } from '@/data/gallery';
+import { getProjectSlugs } from '@/data/projects';
 import routes from '@/data/routes';
 import { getAllPosts } from '@/lib/posts';
 import { SITE_URL } from '@/lib/utils';
@@ -63,6 +64,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }),
   );
 
+  const projectEntries: MetadataRoute.Sitemap = getProjectSlugs().map(
+    (slug) => ({
+      url: `${SITE_URL}/projects/${slug}/`,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    }),
+  );
+
   const appEntries: MetadataRoute.Sitemap = getInternalAppSlugs().map(
     (slug) => ({
       url: `${SITE_URL}/apps/${slug}/`,
@@ -71,5 +80,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }),
   );
 
-  return [...staticEntries, ...postEntries, ...galleryEntries, ...appEntries];
+  return [
+    ...staticEntries,
+    ...postEntries,
+    ...galleryEntries,
+    ...projectEntries,
+    ...appEntries,
+  ];
 }

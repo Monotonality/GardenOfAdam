@@ -5,6 +5,7 @@ import Cell from '../../Projects/Cell';
 
 describe('Cell', () => {
   const mockProject = {
+    slug: 'test-project',
     title: 'Test Project',
     subtitle: 'A test subtitle',
     image: '/images/test.jpg',
@@ -13,7 +14,7 @@ describe('Cell', () => {
     link: 'https://example.com',
   };
 
-  it('renders project as a clickable card with link', () => {
+  it('renders project as a clickable card with external link', () => {
     render(<Cell data={mockProject} />);
     const link = screen.getByRole('link', { name: mockProject.title });
     expect(link).toHaveAttribute('href', mockProject.link);
@@ -21,6 +22,15 @@ describe('Cell', () => {
     expect(
       document.querySelector('.project-card-affordance'),
     ).toHaveTextContent('↗');
+  });
+
+  it('renders internal project routes with a forward arrow', () => {
+    render(<Cell data={{ ...mockProject, link: '/projects/inkparse/' }} />);
+    const link = screen.getByRole('link', { name: mockProject.title });
+    expect(link).toHaveAttribute('href', '/projects/inkparse');
+    expect(
+      document.querySelector('.project-card-affordance'),
+    ).toHaveTextContent('→');
   });
 
   it('renders project description', () => {
