@@ -678,6 +678,68 @@ export function formatCountdown(
   };
 }
 
+export function formatPartsInTimezone(
+  iso: string | null | undefined,
+  timezone: string,
+): { date: string; time: string } {
+  if (!iso) return { date: '', time: '' };
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return { date: '', time: '' };
+
+  const safeTz = timezone || 'America/Chicago';
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: safeTz,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(d);
+
+    const get = (type: Intl.DateTimeFormatPartTypes) =>
+      parts.find((p) => p.type === type)?.value ?? '';
+    const hour = get('hour') === '24' ? '00' : get('hour');
+    return {
+      date: `${get('year')}-${get('month')}-${get('day')}`,
+      time: `${hour}:${get('minute')}`,
+    };
+  } catch {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return {
+      date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+      time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+    };
+  }
+}
+
+export function zonedDateTimeToIso(
+  dateStr: string,
+  timeStr: string,
+  timezone: string,
+): string {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const [hh, mm] = (timeStr || '00:00').split(':').map(Number);
+  const utcGuess = Date.UTC(y, m - 1, d, hh, mm, 0, 0);
+
+  let resolved = utcGuess;
+  for (let i = 0; i < 2; i += 1) {
+    const observed = formatPartsInTimezone(
+      new Date(resolved).toISOString(),
+      timezone,
+    );
+    const [oy, om, od] = observed.date.split('-').map(Number);
+    const [oh, omin] = observed.time.split(':').map(Number);
+    const observedAsUtc = Date.UTC(oy, om - 1, od, oh, omin, 0, 0);
+    const diff = utcGuess - observedAsUtc;
+    if (diff === 0) break;
+    resolved += diff;
+  }
+
+  return new Date(resolved).toISOString();
+}
+
 export function formatEventDateRange(
   startsAt: string,
   endsAt: string | null,
@@ -729,11 +791,27 @@ export function formatEventDateRange(
   }
 
   try {
+    const startParts = formatPartsInTimezone(startsAt, safeTz);
+    const endParts = formatPartsInTimezone(endsAt, safeTz);
     const endTime = new Intl.DateTimeFormat('en-US', {
       hour: 'numeric',
       minute: '2-digit',
       timeZone: safeTz,
     }).format(end);
+
+    if (startParts.date && endParts.date && startParts.date !== endParts.date) {
+      const endDateLabel = new Intl.DateTimeFormat('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        timeZone: safeTz,
+      }).format(end);
+      return {
+        dateLabel,
+        timeLabel: `${startTime} – ${endDateLabel} ${endTime}`,
+      };
+    }
+
     return { dateLabel, timeLabel: `${startTime} – ${endTime}` };
   } catch {
     return { dateLabel, timeLabel: startTime };

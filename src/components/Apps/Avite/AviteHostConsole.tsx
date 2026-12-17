@@ -8,6 +8,7 @@ import {
   type AviteComment,
   type AviteEvent,
   type AviteGuest,
+  formatPartsInTimezone,
   getHostSecretUrl,
   getInviteUrl,
   type HostAuthCredentials,
@@ -18,6 +19,7 @@ import {
   slugifyEventTitle,
   type ThemePreset,
   verifyHostAccess,
+  zonedDateTimeToIso,
 } from '@/lib/avite';
 import AviteHostGuestManager from './AviteHostGuestManager';
 
@@ -35,8 +37,10 @@ interface EventFormState {
   id: string | null;
   title: string;
   slug: string;
-  startsLocal: string;
-  endsLocal: string;
+  startDate: string;
+  startTime: string;
+  endDate: string;
+  endTime: string;
   timezone: string;
   locationName: string;
   locationUrl: string;
@@ -47,27 +51,25 @@ interface EventFormState {
   isPublic: boolean;
 }
 
-function toDatetimeLocalValue(iso: string | null | undefined): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-function defaultStartsLocal(): string {
+function defaultStartParts(): { date: string; time: string } {
   const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-  nextWeek.setHours(19, 0, 0, 0);
-  return toDatetimeLocalValue(nextWeek.toISOString());
+  const parts = formatPartsInTimezone(
+    nextWeek.toISOString(),
+    'America/Chicago',
+  );
+  return { date: parts.date, time: '19:00' };
 }
 
 function blankEventForm(): EventFormState {
+  const start = defaultStartParts();
   return {
     id: null,
     title: '',
     slug: '',
-    startsLocal: defaultStartsLocal(),
-    endsLocal: '',
+    startDate: start.date,
+    startTime: start.time,
+    endDate: '',
+    endTime: '',
     timezone: 'America/Chicago',
     locationName: '',
     locationUrl: '',
@@ -80,13 +82,18 @@ function blankEventForm(): EventFormState {
 }
 
 function eventToForm(ev: AviteEvent): EventFormState {
+  const tz = ev.timezone || 'America/Chicago';
+  const start = formatPartsInTimezone(ev.starts_at, tz);
+  const end = formatPartsInTimezone(ev.ends_at, tz);
   return {
     id: ev.id,
     title: ev.title,
     slug: ev.slug,
-    startsLocal: toDatetimeLocalValue(ev.starts_at),
-    endsLocal: toDatetimeLocalValue(ev.ends_at),
-    timezone: ev.timezone || 'America/Chicago',
+    startDate: start.date,
+    startTime: start.time,
+    endDate: end.date,
+    endTime: end.time,
+    timezone: tz,
     locationName: ev.location_name ?? '',
     locationUrl: ev.location_url ?? '',
     dressCode: ev.dress_code ?? '',
@@ -269,10 +276,29 @@ export default function AviteHostConsole() {
     setSaveError(null);
 
     try {
-      const startsIso = new Date(form.startsLocal).toISOString();
-      const endsIso = form.endsLocal
-        ? new Date(form.endsLocal).toISOString()
+      if (!form.startDate || !form.startTime) {
+        throw new Error('Start date and start time are required.');
+      }
+
+      const startsIso = zonedDateTimeToIso(
+        form.startDate,
+        form.startTime,
+        form.timezone,
+      );
+      const endsIso = form.endDate
+        ? zonedDateTimeToIso(
+            form.endDate,
+            form.endTime || form.startTime,
+            form.timezone,
+          )
         : null;
+
+      if (
+        endsIso &&
+        new Date(endsIso).getTime() <= new Date(startsIso).getTime()
+      ) {
+        throw new Error('End date/time must be after start date/time.');
+      }
 
       const saved = await hostUpsertEvent(activeCredentials, {
         id: form.id,
@@ -550,38 +576,114 @@ export default function AviteHostConsole() {
 
               <div className="avite-form-cols">
                 <div className="avite-form-row">
-                  <label htmlFor="avite-starts" className="avite-field-label">
-                    Starts *
+                  <label
+                    htmlFor="avite-start-date"
+                    className="avite-field-label"
+                  >
+                    Start Date *
                   </label>
                   <input
-                    id="avite-starts"
-                    type="datetime-local"
+                    id="avite-start-date"
+                    type="date"
                     required
                     className="avite-input"
-                    value={form.startsLocal}
+                    value={form.startDate}
                     onChange={(e) =>
                       setForm((prev) => ({
                         ...prev,
-                        startsLocal: e.target.value,
+                        startDate: e.target.value,
                       }))
                     }
                   />
                 </div>
                 <div className="avite-form-row">
-                  <label htmlFor="avite-ends" className="avite-field-label">
-                    Ends (optional)
+                  <label
+                    htmlFor="avite-start-time"
+                    className="avite-field-label"
+                  >
+                    Start Time *
                   </label>
                   <input
-                    id="avite-ends"
-                    type="datetime-local"
+                    id="avite-start-time"
+                    type="time"
+                    required
                     className="avite-input"
-                    value={form.endsLocal}
+                    value={form.startTime}
                     onChange={(e) =>
                       setForm((prev) => ({
                         ...prev,
-                        endsLocal: e.target.value,
+                        startTime: e.target.value,
                       }))
                     }
+                  />
+                </div>
+              </div>
+
+              <div className="avite-form-cols">
+                <div className="avite-form-row">
+                  <label htmlFor="avite-end-date" className="avite-field-label">
+                    End Date (optional)
+                  </label>
+                  <input
+                    id="avite-end-date"
+                    type="date"
+                    className="avite-input"
+                    value={form.endDate}
+                    onChange={(e) => {
+                      const nextDate = e.target.value;
+                      setForm((prev) => ({
+                        ...prev,
+                        endDate: nextDate,
+                        endTime:
+                          nextDate && !prev.endTime
+                            ? prev.startTime || '22:00'
+                            : nextDate
+                              ? prev.endTime
+                              : '',
+                      }));
+                    }}
+                  />
+                </div>
+                <div className="avite-form-row">
+                  <div className="avite-field-label-row">
+                    <label
+                      htmlFor="avite-end-time"
+                      className="avite-field-label"
+                    >
+                      End Time (optional)
+                    </label>
+                    {(form.endDate || form.endTime) && (
+                      <button
+                        type="button"
+                        className="avite-clear-btn"
+                        onClick={() =>
+                          setForm((prev) => ({
+                            ...prev,
+                            endDate: '',
+                            endTime: '',
+                          }))
+                        }
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    id="avite-end-time"
+                    type="time"
+                    className="avite-input"
+                    value={form.endTime}
+                    onChange={(e) => {
+                      const nextTime = e.target.value;
+                      setForm((prev) => ({
+                        ...prev,
+                        endTime: nextTime,
+                        endDate:
+                          nextTime && !prev.endDate
+                            ? prev.startDate
+                            : prev.endDate,
+                      }));
+                    }}
                   />
                 </div>
               </div>

@@ -182,4 +182,93 @@ describe('AviteHostConsole', () => {
       screen.getByLabelText('Friend Group (optional)'),
     ).toBeInTheDocument();
   });
+
+  it('updates start and end dates in the host form and saves the new timestamps', async () => {
+    const existingEvent = {
+      id: 'evt-1',
+      slug: 'frisco-grad-party',
+      title: 'Frisco Grad Party',
+      description: 'Day Drinking.',
+      starts_at: '2026-12-20T01:00:00Z',
+      ends_at: '2026-12-20T04:00:00Z',
+      timezone: 'America/Chicago',
+      location_name: '15196 Elderflower Lane',
+      location_url: null,
+      dress_code: null,
+      host_name: 'Adam',
+      theme_preset: 'neon-night',
+      is_public: true,
+    };
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (input, init) => {
+        const url = String(input);
+        const body = JSON.parse(String(init?.body ?? '{}'));
+        if (url.endsWith('/host_avite_verify')) {
+          return new Response(
+            JSON.stringify({
+              authorized: true,
+              access: 'master',
+              events: [
+                { ...existingEvent, going_headcount: 0, total_guests: 0 },
+              ],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        if (url.endsWith('/host_avite_get_event')) {
+          return new Response(
+            JSON.stringify({
+              event: existingEvent,
+              guests: [],
+              comments: [],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        if (url.endsWith('/host_avite_upsert_event')) {
+          return new Response(
+            JSON.stringify({
+              ...existingEvent,
+              starts_at: body.p_starts_at,
+              ends_at: body.p_ends_at,
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        return new Response('{}', { status: 404 });
+      });
+
+    render(<AviteHostConsole />);
+
+    fireEvent.change(await screen.findByLabelText('Host Password'), {
+      target: { value: 'test-master-pass' },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Unlock Host Console' }),
+    );
+
+    const startDateInput = await screen.findByLabelText('Start Date *');
+    expect(startDateInput).toHaveValue('2026-12-19');
+
+    fireEvent.change(startDateInput, { target: { value: '2026-12-21' } });
+    fireEvent.change(screen.getByLabelText('End Date (optional)'), {
+      target: { value: '2026-12-21' },
+    });
+    expect(startDateInput).toHaveValue('2026-12-21');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+
+    expect(await screen.findByText('Event saved!')).toBeInTheDocument();
+
+    const upsertCall = fetchSpy.mock.calls.find(([url]) =>
+      String(url).endsWith('/host_avite_upsert_event'),
+    );
+    expect(upsertCall).toBeDefined();
+    expect(JSON.parse(String(upsertCall?.[1]?.body ?? '{}'))).toMatchObject({
+      p_starts_at: '2026-12-22T01:00:00.000Z',
+      p_ends_at: '2026-12-22T04:00:00.000Z',
+    });
+  });
 });

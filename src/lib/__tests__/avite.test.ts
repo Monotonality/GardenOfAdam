@@ -10,11 +10,13 @@ import {
   computeEventStats,
   filterGuests,
   formatCountdown,
+  formatPartsInTimezone,
   getUniqueGuestGroups,
   groupGuestsByGroup,
   isSafeHttpUrl,
   parseGuestNamesInput,
   slugifyEventTitle,
+  zonedDateTimeToIso,
 } from '../avite';
 
 const sampleGuests: AviteGuest[] = [
@@ -254,5 +256,25 @@ describe('avite utilities', () => {
       { key: 'not_going', label: 'Not Going', count: 1 },
     ]);
     expect(segments.every((seg) => seg.share === 0.25)).toBe(true);
+  });
+
+  it('converts date/time parts cleanly to and from a target timezone', () => {
+    const iso = zonedDateTimeToIso('2026-12-19', '19:00', 'America/Chicago');
+    expect(iso).toBe('2026-12-20T01:00:00.000Z');
+    expect(formatPartsInTimezone(iso, 'America/Chicago')).toEqual({
+      date: '2026-12-19',
+      time: '19:00',
+    });
+
+    const summerIso = zonedDateTimeToIso(
+      '2026-07-04',
+      '18:30',
+      'America/Chicago',
+    );
+    expect(summerIso).toBe('2026-07-04T23:30:00.000Z');
+    expect(formatPartsInTimezone(summerIso, 'America/Chicago')).toEqual({
+      date: '2026-07-04',
+      time: '18:30',
+    });
   });
 });
