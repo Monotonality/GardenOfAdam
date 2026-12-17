@@ -119,7 +119,8 @@
 .project-card-image img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center 20%;
   filter: grayscale(1) contrast(1.05);
   transition: filter var(--duration-normal) var(--ease-out);
 }

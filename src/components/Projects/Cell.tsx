@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import Image from 'next/image';
+import Link from 'next/link';
 
 import type { Project } from '@/data/projects';
 import { PROJECT_IMAGE } from '@/lib/utils';
@@ -12,6 +13,7 @@ export default function Cell({ data }: CellProps) {
   const { title, subtitle, link, image, date, desc, tech, featured } = data;
 
   const hasLink = Boolean(link);
+  const isInternal = Boolean(link?.startsWith('/'));
 
   const cardContent = (
     <>
@@ -30,7 +32,7 @@ export default function Cell({ data }: CellProps) {
           <h3 className="project-card-title">{title}</h3>
           {hasLink && (
             <span className="project-card-affordance" aria-hidden="true">
-              ↗
+              {isInternal ? '→' : '↗'}
             </span>
           )}
           {subtitle && <p className="project-card-subtitle">{subtitle}</p>}
@@ -59,10 +61,16 @@ export default function Cell({ data }: CellProps) {
     <article
       className={`project-card ${featured ? 'project-card--featured' : ''} ${hasLink ? 'project-card--linked' : 'project-card--static'}`}
     >
-      {hasLink ? (
-        <a href={link} className="project-card-link" aria-label={title}>
-          {cardContent}
-        </a>
+      {hasLink && link ? (
+        isInternal ? (
+          <Link href={link} className="project-card-link" aria-label={title}>
+            {cardContent}
+          </Link>
+        ) : (
+          <a href={link} className="project-card-link" aria-label={title}>
+            {cardContent}
+          </a>
+        )
       ) : (
         <div className="project-card-static">{cardContent}</div>
       )}

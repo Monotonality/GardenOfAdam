@@ -11,6 +11,7 @@ import { metadata as appsMetadata } from '../apps/page';
 import { metadata as contactMetadata } from '../contact/page';
 import { metadata as notFoundMetadata } from '../not-found';
 import { metadata as homeMetadata } from '../page';
+import { generateMetadata as generateProjectMetadata } from '../projects/[slug]/page';
 import { metadata as projectsMetadata } from '../projects/page';
 import { metadata as researchMetadata } from '../research/page';
 import { metadata as resumeMetadata } from '../resume/page';
@@ -122,6 +123,20 @@ describe('page metadata', () => {
     });
 
     expect(metadata.alternates?.canonical).toBe(`${SITE_URL}/writing/${slug}/`);
+  });
+
+  it('declares canonical and case-study image metadata for InkParse', async () => {
+    const metadata = await generateProjectMetadata({
+      params: Promise.resolve({ slug: 'inkparse' }),
+    });
+
+    expect(metadata.alternates?.canonical).toBe(
+      `${SITE_URL}/projects/inkparse/`,
+    );
+    expect(metadata.openGraph?.url).toBe(`${SITE_URL}/projects/inkparse/`);
+    expect(JSON.stringify(metadata.openGraph?.images)).toContain(
+      'adam-and-clients.jpg',
+    );
   });
 
   it('declares the share card on blog posts', async () => {
