@@ -109,6 +109,7 @@
 
   /* Keep a role and its bullets on one page wherever the page allows. */
   .jobs-container,
+  .award-container,
   .degree-container,
   .certification-container,
   .about-section--log li,
@@ -159,12 +160,14 @@
     display: inline;
   }
 
-  .jobs-container header h3 {
+  .jobs-container header h3,
+  .award-container header h3 {
     font-size: 12pt;
     margin-bottom: 0.35rem;
   }
 
-  .jobs-container .points li {
+  .jobs-container .points li,
+  .award-container .points li {
     font-size: 9.5pt;
     margin-bottom: 0.25rem;
   }

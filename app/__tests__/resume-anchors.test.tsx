@@ -1,11 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
+import Awards from '@/components/Resume/Awards';
 import Courses from '@/components/Resume/Courses';
 import Education from '@/components/Resume/Education';
 import Experience from '@/components/Resume/Experience';
 import References from '@/components/Resume/References';
 import Skills from '@/components/Resume/Skills';
+import awards from '@/data/resume/awards';
 import courses from '@/data/resume/courses';
 import degrees from '@/data/resume/degrees';
 import leadership from '@/data/resume/leadership';
@@ -15,6 +17,7 @@ import work from '@/data/resume/work';
 const SECTIONS = [
   'experience',
   'leadership',
+  'awards',
   'education',
   'skills',
   'courses',
@@ -34,6 +37,9 @@ function renderResumeSections() {
       </section>
       <section id="leadership">
         <Experience data={leadership} title="Leadership" />
+      </section>
+      <section id="awards">
+        <Awards data={awards} />
       </section>
       <section id="education">
         <Education data={degrees} />

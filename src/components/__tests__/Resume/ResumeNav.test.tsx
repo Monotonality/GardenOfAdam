@@ -22,6 +22,10 @@ describe('ResumeNav', () => {
       'href',
       '#leadership',
     );
+    expect(screen.getByRole('link', { name: /awards/i })).toHaveAttribute(
+      'href',
+      '#awards',
+    );
     expect(screen.getByRole('link', { name: /education/i })).toHaveAttribute(
       'href',
       '#education',
@@ -43,11 +47,11 @@ describe('ResumeNav', () => {
     );
   });
 
-  it('renders 7 navigation links', () => {
+  it('renders 8 navigation links', () => {
     render(<ResumeNav />);
 
     const links = screen.getAllByRole('link');
-    expect(links.length).toBe(7);
+    expect(links.length).toBe(8);
   });
 
   it('has correct CSS class', () => {

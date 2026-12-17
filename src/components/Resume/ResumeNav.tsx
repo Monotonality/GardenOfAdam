@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 const sections = [
   { name: 'Experience', id: 'experience' },
   { name: 'Leadership', id: 'leadership' },
+  { name: 'Awards', id: 'awards' },
   { name: 'Education', id: 'education' },
   { name: 'Certifications', id: 'certifications' },
   { name: 'Skills', id: 'skills' },

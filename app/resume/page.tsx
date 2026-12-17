@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import Awards from '@/components/Resume/Awards';
 import Certifications from '@/components/Resume/Certifications';
 import Courses from '@/components/Resume/Courses';
 import Education from '@/components/Resume/Education';
@@ -10,6 +11,7 @@ import Skills from '@/components/Resume/Skills';
 import { SchemaGraph } from '@/components/Schema';
 import PageWrapper from '@/components/Template/PageWrapper';
 import profile from '@/data/profile.json';
+import awards from '@/data/resume/awards';
 import certifications from '@/data/resume/certifications';
 import courses from '@/data/resume/courses';
 import degrees from '@/data/resume/degrees';
@@ -84,6 +86,10 @@ export default function ResumePage() {
 
           <section id="leadership" className="resume-section">
             <Experience data={leadership} title="Leadership" />
+          </section>
+
+          <section id="awards" className="resume-section">
+            <Awards data={awards} />
           </section>
 
           <section id="education" className="resume-section">

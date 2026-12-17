@@ -341,14 +341,16 @@
   color: var(--color-fg-light);
 }
 
-.jobs-container .points {
+.jobs-container .points,
+.award-container .points {
   margin-top: 1rem;
   margin-bottom: 0;
   list-style: none;
   padding-left: 0;
 }
 
-.jobs-container .points li {
+.jobs-container .points li,
+.award-container .points li {
   position: relative;
   font-size: var(--text-base);
   line-height: var(--leading-normal);
@@ -357,7 +359,8 @@
   color: var(--color-fg-light);
 }
 
-.jobs-container .points li::before {
+.jobs-container .points li::before,
+.award-container .points li::before {
   content: '';
   position: absolute;
   left: 0;
@@ -434,6 +437,40 @@
 .summary pre code {
   display: inline;
   line-height: inherit;
+}
+
+/* ========================================
+   AWARD CARDS
+   ======================================== */
+
+.award-container {
+  margin-bottom: 2.25rem;
+}
+
+.award-container:last-child {
+  margin-bottom: 0;
+}
+
+.award-container header h3 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-tight);
+  margin-bottom: 0.75rem;
+  line-height: 1.15;
+  color: var(--color-fg-bold);
+}
+
+.award-subtitle {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-fg-light);
 }
 
 /* ========================================

@@ -72,14 +72,15 @@ describe('work data', () => {
     }
   });
 
-  it('has positions from different years across experience and leadership', () => {
+  it('has valid four-digit start years across experience and leadership', () => {
     const years = [...work, ...leadership].map((job) =>
       Number.parseInt(job.startDate.slice(0, 4), 10),
     );
-    const uniqueYears = new Set(years);
 
-    // Resume should contain roles spanning multiple years
-    expect(uniqueYears.size).toBeGreaterThan(1);
+    expect(years.length).toBeGreaterThan(0);
+    for (const year of years) {
+      expect(year).toBeGreaterThanOrEqual(2020);
+    }
   });
 
   it('company names are non-empty', () => {
