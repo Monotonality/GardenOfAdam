@@ -1,0 +1,26 @@
+{
+  "rewrites": [
+    {
+      "source": "/apps/avite",
+      "has": [
+        {
+          "type": "query",
+          "key": "event",
+          "value": "(?<slug>.+)"
+        }
+      ],
+      "destination": "https://vbqmbfixwrwajvuipxnz.supabase.co/functions/v1/avite-share?slug=:slug"
+    },
+    {
+      "source": "/apps/avite/",
+      "has": [
+        {
+          "type": "query",
+          "key": "event",
+          "value": "(?<slug>.+)"
+        }
+      ],
+      "destination": "https://vbqmbfixwrwajvuipxnz.supabase.co/functions/v1/avite-share?slug=:slug"
+    }
+  ]
+}
