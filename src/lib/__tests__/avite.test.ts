@@ -8,6 +8,8 @@ import {
   buildIcsContent,
   computeEventStats,
   filterGuests,
+  getUniqueGuestGroups,
+  groupGuestsByGroup,
   isSafeHttpUrl,
   parseGuestNamesInput,
   slugifyEventTitle,
@@ -18,6 +20,7 @@ const sampleGuests: AviteGuest[] = [
     id: 'g1',
     event_id: 'e1',
     name: 'Alex Rivera',
+    group_name: 'Group A',
     status: 'going',
     guest_count: 2,
     plus_one_name: 'Sam',
@@ -30,6 +33,7 @@ const sampleGuests: AviteGuest[] = [
     id: 'g2',
     event_id: 'e1',
     name: 'Jordan Lee',
+    group_name: 'Group B',
     status: 'maybe',
     guest_count: 1,
     plus_one_name: null,
@@ -42,6 +46,7 @@ const sampleGuests: AviteGuest[] = [
     id: 'g3',
     event_id: 'e1',
     name: 'Taylor Kim',
+    group_name: 'Group A',
     status: 'not_going',
     guest_count: 1,
     plus_one_name: null,
@@ -54,6 +59,7 @@ const sampleGuests: AviteGuest[] = [
     id: 'g4',
     event_id: 'e1',
     name: 'Morgan Patel',
+    group_name: null,
     status: 'pending',
     guest_count: 1,
     plus_one_name: null,
@@ -65,13 +71,31 @@ const sampleGuests: AviteGuest[] = [
 ];
 
 describe('avite utilities', () => {
-  it('filters guests by name or plus-one name case-insensitively', () => {
+  it('filters guests by name, plus-one, or group case-insensitively', () => {
     expect(filterGuests(sampleGuests, '')).toHaveLength(4);
     expect(filterGuests(sampleGuests, 'alex').map((g) => g.id)).toEqual(['g1']);
     expect(filterGuests(sampleGuests, 'SAM').map((g) => g.id)).toEqual(['g1']);
     expect(filterGuests(sampleGuests, 'patel').map((g) => g.id)).toEqual([
       'g4',
     ]);
+    expect(filterGuests(sampleGuests, 'group a').map((g) => g.id)).toEqual([
+      'g1',
+      'g3',
+    ]);
+  });
+
+  it('groups guests alphabetically with ungrouped last and calculates going headcount per group', () => {
+    expect(getUniqueGuestGroups(sampleGuests)).toEqual(['Group A', 'Group B']);
+    const grouped = groupGuestsByGroup(sampleGuests);
+    expect(grouped.map((b) => b.label)).toEqual([
+      'Group A',
+      'Group B',
+      'Other Guests',
+    ]);
+    expect(grouped[0].goingHeadcount).toBe(2);
+    expect(grouped[0].totalGuests).toBe(2);
+    expect(grouped[1].goingHeadcount).toBe(0);
+    expect(grouped[2].groupName).toBeNull();
   });
 
   it('computes headcount, status counts, and bringing tallies', () => {
@@ -153,6 +177,7 @@ describe('avite utilities', () => {
       },
     ]);
     expect(csv).toContain("'=HYPERLINK");
+    expect(csv).toContain('Group A');
     expect(csv).toContain('drinks; other');
     expect(csv).toContain('Ice & Solo cups');
   });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import {
   type AviteComment,
@@ -8,10 +8,12 @@ import {
   BRINGING_OPTIONS,
   buildGuestsCsv,
   computeEventStats,
+  getUniqueGuestGroups,
   type HostAuthCredentials,
   hostDeleteComment,
   hostImportGuests,
   hostRemoveGuest,
+  hostSetGuestGroup,
   parseGuestNamesInput,
   STATUS_LABELS,
 } from '@/lib/avite';
@@ -28,6 +30,55 @@ interface AviteHostGuestManagerProps {
 
 const bringingMap = new Map(BRINGING_OPTIONS.map((item) => [item.id, item]));
 
+function HostGuestGroupCell({
+  guest,
+  onSaveGroup,
+}: {
+  guest: AviteGuest;
+  onSaveGroup: (guest: AviteGuest, nextGroup: string) => Promise<void>;
+}) {
+  const [draft, setDraft] = useState(guest.group_name ?? '');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setDraft(guest.group_name ?? '');
+  }, [guest.group_name]);
+
+  const commit = async () => {
+    const cleaned = draft.trim();
+    const current = (guest.group_name ?? '').trim();
+    if (cleaned === current || saving) return;
+
+    setSaving(true);
+    try {
+      await onSaveGroup(guest, cleaned);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <input
+      type="text"
+      list="avite-host-groups"
+      aria-label={`Group for ${guest.name}`}
+      className="avite-table-group-input"
+      placeholder="Add group..."
+      maxLength={60}
+      value={draft}
+      disabled={saving}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          void commit();
+        }
+      }}
+    />
+  );
+}
+
 export default function AviteHostGuestManager({
   eventId,
   eventSlug,
@@ -38,6 +89,7 @@ export default function AviteHostGuestManager({
   onCommentsChange,
 }: AviteHostGuestManagerProps) {
   const [bulkInput, setBulkInput] = useState('');
+  const [importGroup, setImportGroup] = useState('');
   const [importing, setImporting] = useState(false);
   const [importNotice, setImportNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +99,7 @@ export default function AviteHostGuestManager({
     [bulkInput],
   );
   const stats = useMemo(() => computeEventStats(guests), [guests]);
+  const existingGroups = useMemo(() => getUniqueGuestGroups(guests), [guests]);
 
   const handleImport = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,13 +109,18 @@ export default function AviteHostGuestManager({
     setError(null);
     setImportNotice(null);
     try {
-      const res = await hostImportGuests(credentials, eventId, parsedPreview);
+      const res = await hostImportGuests(
+        credentials,
+        eventId,
+        parsedPreview,
+        importGroup.trim() || null,
+      );
       onGuestsChange(res.guests);
       setBulkInput('');
       setImportNotice(
         `Added ${res.inserted_count} guest${res.inserted_count === 1 ? '' : 's'}${
           res.skipped_count > 0 ? ` (${res.skipped_count} already on list)` : ''
-        }.`,
+        }${importGroup.trim() ? ` in "${importGroup.trim()}"` : ''}.`,
       );
     } catch (err) {
       setError(
@@ -70,6 +128,23 @@ export default function AviteHostGuestManager({
       );
     } finally {
       setImporting(false);
+    }
+  };
+
+  const handleSaveGuestGroup = async (guest: AviteGuest, nextGroup: string) => {
+    setError(null);
+    try {
+      const updated = await hostSetGuestGroup(
+        credentials,
+        eventId,
+        guest.id,
+        nextGroup || null,
+      );
+      onGuestsChange(guests.map((g) => (g.id === updated.id ? updated : g)));
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Failed to update guest group.',
+      );
     }
   };
 
@@ -110,6 +185,12 @@ export default function AviteHostGuestManager({
 
   return (
     <div className="avite-host-panels">
+      <datalist id="avite-host-groups">
+        {existingGroups.map((group) => (
+          <option key={group} value={group} />
+        ))}
+      </datalist>
+
       <section className="avite-panel" aria-labelledby="avite-import-heading">
         <div className="avite-panel-header">
           <div>
@@ -144,6 +225,21 @@ export default function AviteHostGuestManager({
             value={bulkInput}
             onChange={(e) => setBulkInput(e.target.value)}
           />
+          <div className="avite-form-row">
+            <label htmlFor="avite-import-group" className="avite-field-label">
+              Friend Group (optional)
+            </label>
+            <input
+              id="avite-import-group"
+              type="text"
+              list="avite-host-groups"
+              maxLength={60}
+              className="avite-input"
+              placeholder="e.g. College Friends, Work, Dallas Crew"
+              value={importGroup}
+              onChange={(e) => setImportGroup(e.target.value)}
+            />
+          </div>
           <div className="avite-import-actions">
             <span className="avite-mono-meta">
               {parsedPreview.length > 0
@@ -182,6 +278,7 @@ export default function AviteHostGuestManager({
               <thead>
                 <tr>
                   <th>Name</th>
+                  <th>Group</th>
                   <th>Status</th>
                   <th>Party</th>
                   <th>Bringing</th>
@@ -192,6 +289,12 @@ export default function AviteHostGuestManager({
                 {guests.map((guest) => (
                   <tr key={guest.id}>
                     <td>{guest.name}</td>
+                    <td>
+                      <HostGuestGroupCell
+                        guest={guest}
+                        onSaveGroup={handleSaveGuestGroup}
+                      />
+                    </td>
                     <td>
                       <span
                         className={`avite-status-label avite-status-label--${guest.status}`}

@@ -379,11 +379,18 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
                         className={`avite-guest-tile ${isSelf ? 'is-self' : ''}`}
                         onClick={() => setSelectedGuest(guest)}
                       >
-                        <span className="avite-guest-tile-name">
-                          {guest.name}
-                          {isSelf && (
-                            <span className="avite-tag avite-tag--you">
-                              You
+                        <span className="avite-guest-tile-main">
+                          <span className="avite-guest-tile-name">
+                            {guest.name}
+                            {isSelf && (
+                              <span className="avite-tag avite-tag--you">
+                                You
+                              </span>
+                            )}
+                          </span>
+                          {guest.group_name && (
+                            <span className="avite-guest-tile-group">
+                              {guest.group_name}
                             </span>
                           )}
                         </span>

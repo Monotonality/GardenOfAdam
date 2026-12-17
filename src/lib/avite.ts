@@ -45,6 +45,7 @@ export interface AviteGuest {
   id: string;
   event_id: string;
   name: string;
+  group_name: string | null;
   status: RsvpStatus;
   guest_count: number;
   plus_one_name: string | null;
@@ -288,16 +289,33 @@ export function hostImportGuests(
   credentials: HostAuthCredentials,
   eventId: string,
   names: string[],
+  groupName?: string | null,
 ): Promise<{
   inserted_count: number;
   skipped_count: number;
   guests: AviteGuest[];
 }> {
-  return callAviteRpc('host_avite_import_guests', {
+  return callAviteRpc('host_avite_import_guests_grouped', {
     p_master_passcode: credentials.masterPasscode ?? null,
     p_event_id: eventId,
     p_admin_secret: credentials.adminSecret ?? null,
     p_names: names,
+    p_group_name: groupName?.trim() || null,
+  });
+}
+
+export function hostSetGuestGroup(
+  credentials: HostAuthCredentials,
+  eventId: string,
+  guestId: string,
+  groupName: string | null,
+): Promise<AviteGuest> {
+  return callAviteRpc<AviteGuest>('host_avite_set_guest_group', {
+    p_master_passcode: credentials.masterPasscode ?? null,
+    p_event_id: eventId,
+    p_admin_secret: credentials.adminSecret ?? null,
+    p_guest_id: guestId,
+    p_group_name: groupName?.trim() || null,
   });
 }
 
@@ -346,8 +364,63 @@ export function filterGuests(
   return guests.filter(
     (g) =>
       g.name.toLowerCase().includes(normalized) ||
-      (g.plus_one_name?.toLowerCase().includes(normalized) ?? false),
+      (g.plus_one_name?.toLowerCase().includes(normalized) ?? false) ||
+      (g.group_name?.toLowerCase().includes(normalized) ?? false),
   );
+}
+
+export interface GuestGroupBucket {
+  key: string;
+  label: string;
+  groupName: string | null;
+  goingHeadcount: number;
+  totalGuests: number;
+  guests: AviteGuest[];
+}
+
+export function getUniqueGuestGroups(guests: AviteGuest[]): string[] {
+  const byLower = new Map<string, string>();
+  for (const guest of guests) {
+    const clean = guest.group_name?.trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (!byLower.has(key)) {
+      byLower.set(key, clean);
+    }
+  }
+  return [...byLower.values()].sort((a, b) => a.localeCompare(b));
+}
+
+export function groupGuestsByGroup(guests: AviteGuest[]): GuestGroupBucket[] {
+  const buckets = new Map<string, GuestGroupBucket>();
+
+  for (const guest of guests) {
+    const clean = guest.group_name?.trim() || null;
+    const key = clean ? clean.toLowerCase() : '__ungrouped__';
+    let bucket = buckets.get(key);
+    if (!bucket) {
+      bucket = {
+        key,
+        label: clean ?? 'Other Guests',
+        groupName: clean,
+        goingHeadcount: 0,
+        totalGuests: 0,
+        guests: [],
+      };
+      buckets.set(key, bucket);
+    }
+    bucket.guests.push(guest);
+    bucket.totalGuests += 1;
+    if (guest.status === 'going') {
+      bucket.goingHeadcount += Math.max(1, guest.guest_count || 1);
+    }
+  }
+
+  return [...buckets.values()].sort((a, b) => {
+    if (a.groupName === null && b.groupName !== null) return 1;
+    if (a.groupName !== null && b.groupName === null) return -1;
+    return a.label.localeCompare(b.label);
+  });
 }
 
 export interface EventStats {
@@ -599,6 +672,7 @@ function escapeCsvCell(value: string): string {
 export function buildGuestsCsv(guests: AviteGuest[]): string {
   const header = [
     'Name',
+    'Group',
     'Status',
     'Headcount',
     'Plus One',
@@ -609,6 +683,7 @@ export function buildGuestsCsv(guests: AviteGuest[]): string {
 
   const rows = guests.map((guest) => [
     guest.name,
+    guest.group_name ?? '',
     STATUS_LABELS[guest.status],
     String(guest.status === 'not_going' ? 0 : guest.guest_count),
     guest.plus_one_name ?? '',

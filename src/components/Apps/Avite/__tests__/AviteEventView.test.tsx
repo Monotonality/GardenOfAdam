@@ -32,6 +32,7 @@ const mockBundle: AviteEventBundle = {
       id: 'g-alex',
       event_id: 'evt-1',
       name: 'Alex Rivera',
+      group_name: 'Group A',
       status: 'pending',
       guest_count: 1,
       plus_one_name: null,
@@ -44,6 +45,7 @@ const mockBundle: AviteEventBundle = {
       id: 'g-jordan',
       event_id: 'evt-1',
       name: 'Jordan Lee',
+      group_name: 'Group B',
       status: 'going',
       guest_count: 1,
       plus_one_name: null,
@@ -122,6 +124,7 @@ describe('Avite event and directory views', () => {
               id: body.p_guest_id,
               event_id: 'evt-1',
               name: 'Alex Rivera',
+              group_name: 'Group A',
               status: body.p_status,
               guest_count: body.p_guest_count,
               plus_one_name: body.p_plus_one_name,
@@ -195,5 +198,20 @@ describe('Avite event and directory views', () => {
 
     expect(screen.getByText('Alex Rivera:')).toBeInTheDocument();
     expect(screen.getByText('Bag of ice')).toBeInTheDocument();
+
+    const rosterSection = screen.getByRole('region', { name: 'Guest List' });
+    expect(
+      within(rosterSection).getByRole('heading', { name: 'Group A' }),
+    ).toBeInTheDocument();
+    expect(
+      within(rosterSection).getByRole('heading', { name: 'Group B' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      within(rosterSection).getByRole('button', { name: 'Group A' }),
+    );
+    expect(
+      within(rosterSection).queryByRole('heading', { name: 'Group B' }),
+    ).not.toBeInTheDocument();
   });
 });
