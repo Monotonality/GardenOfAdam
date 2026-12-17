@@ -15,6 +15,8 @@ export interface WebApp {
   date?: string;
   /** When false, hidden from production listings and static generation. */
   published?: boolean;
+  /** When true, listed on /apps but omitted from sitemap.xml (for noindex routes). */
+  noindex?: boolean;
 }
 
 /**
@@ -36,6 +38,19 @@ const apps: WebApp[] = [
     repoUrl: 'https://github.com/Monotonality/GardenOfAdam',
     date: '2026-12-15',
   },
+  {
+    slug: 'avite',
+    title: 'Avite',
+    description:
+      'Adam Invites — minimal event invites and RSVPs with instant guest-name lookup, +1 support, multi-select bringing items, and a host console backed by Supabase.',
+    status: 'live',
+    url: '/apps/avite/',
+    isExternal: false,
+    stack: ['Next.js', 'TypeScript', 'Supabase', 'Postgres RPC'],
+    repoUrl: 'https://github.com/Monotonality/GardenOfAdam',
+    date: '2026-12-16',
+    noindex: true,
+  },
 ];
 
 export function getApps(): WebApp[] {
@@ -51,7 +66,7 @@ export function getApps(): WebApp[] {
 
 export function getInternalAppSlugs(): string[] {
   return getApps()
-    .filter((app) => !app.isExternal)
+    .filter((app) => !app.isExternal && !app.noindex)
     .map((app) => app.slug);
 }
 
