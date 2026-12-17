@@ -32,11 +32,13 @@ const mockBundle: AviteEventBundle = {
       id: 'g-alex',
       event_id: 'evt-1',
       name: 'Alex Rivera',
+      group_name: 'Group A',
       status: 'pending',
       guest_count: 1,
       plus_one_name: null,
       bringing: [],
       bringing_other_text: null,
+      bringing_cash_amount: null,
       responded_at: null,
       updated_at: '2026-12-16T10:00:00Z',
     },
@@ -44,11 +46,13 @@ const mockBundle: AviteEventBundle = {
       id: 'g-jordan',
       event_id: 'evt-1',
       name: 'Jordan Lee',
+      group_name: 'Group B',
       status: 'going',
       guest_count: 1,
       plus_one_name: null,
       bringing: ['drinks'],
       bringing_other_text: null,
+      bringing_cash_amount: null,
       responded_at: '2026-12-16T11:00:00Z',
       updated_at: '2026-12-16T11:00:00Z',
     },
@@ -115,18 +119,20 @@ describe('Avite event and directory views', () => {
             headers: { 'Content-Type': 'application/json' },
           });
         }
-        if (url.endsWith('/submit_avite_rsvp')) {
+        if (url.endsWith('/submit_avite_rsvp_v2')) {
           const body = JSON.parse(String(init?.body ?? '{}'));
           return new Response(
             JSON.stringify({
               id: body.p_guest_id,
               event_id: 'evt-1',
               name: 'Alex Rivera',
+              group_name: 'Group A',
               status: body.p_status,
               guest_count: body.p_guest_count,
               plus_one_name: body.p_plus_one_name,
               bringing: body.p_bringing,
               bringing_other_text: body.p_bringing_other_text,
+              bringing_cash_amount: body.p_bringing_cash_amount,
               responded_at: '2026-12-16T12:00:00Z',
               updated_at: '2026-12-16T12:00:00Z',
             }),
@@ -141,10 +147,26 @@ describe('Avite event and directory views', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Rooftop Bash' }),
     ).toBeInTheDocument();
+    expect(document.title).toBe('Avite: rooftop-bash');
+    expect(screen.queryByText(/AVITE · HOSTED BY/i)).not.toBeInTheDocument();
+    expect(screen.getByText('Countdown')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', {
+        name: 'Pie chart of going, plus ones, maybe, and not going',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Plus Ones')).toBeInTheDocument();
 
     const lookupSection = screen.getByRole('region', {
       name: 'Find Your Name & RSVP',
     });
+    expect(
+      within(lookupSection).getByRole('heading', { name: 'Group A' }),
+    ).toBeInTheDocument();
+    expect(
+      within(lookupSection).getByRole('heading', { name: 'Group B' }),
+    ).toBeInTheDocument();
+
     const searchInput = within(lookupSection).getByPlaceholderText(
       'Search your name...',
     );
@@ -165,6 +187,10 @@ describe('Avite event and directory views', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Personality/i }));
     fireEvent.click(screen.getByRole('button', { name: /Drinks/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Cash$/i }));
+    const cashInput = screen.getByLabelText('Cash amount ($)');
+    expect(cashInput).toHaveValue(5);
+    fireEvent.change(cashInput, { target: { value: '15' } });
     fireEvent.click(screen.getByRole('button', { name: /Other/i }));
 
     const otherInput = screen.getByLabelText('What else are you bringing?');
@@ -179,7 +205,7 @@ describe('Avite event and directory views', () => {
     });
 
     const submitCall = fetchSpy.mock.calls.find(([url]) =>
-      String(url).endsWith('/submit_avite_rsvp'),
+      String(url).endsWith('/submit_avite_rsvp_v2'),
     );
     expect(submitCall).toBeDefined();
     const sentPayload = JSON.parse(String(submitCall?.[1]?.body ?? '{}'));
@@ -189,11 +215,84 @@ describe('Avite event and directory views', () => {
       p_status: 'going',
       p_guest_count: 2,
       p_plus_one_name: 'Sam',
-      p_bringing: ['personality', 'drinks', 'other'],
+      p_bringing: ['personality', 'drinks', 'cash', 'other'],
       p_bringing_other_text: 'Bag of ice',
+      p_bringing_cash_amount: 15,
     });
 
+    expect(screen.getByText('Cash: $15')).toBeInTheDocument();
     expect(screen.getByText('Alex Rivera:')).toBeInTheDocument();
     expect(screen.getByText('Bag of ice')).toBeInTheDocument();
+
+    const rosterSection = screen.getByRole('region', { name: 'Guest List' });
+    expect(
+      within(rosterSection).getByRole('heading', { name: 'Group A' }),
+    ).toBeInTheDocument();
+    expect(
+      within(rosterSection).getByRole('heading', { name: 'Group B' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      within(rosterSection).getByRole('button', { name: 'Group A' }),
+    );
+    expect(
+      within(rosterSection).queryByRole('heading', { name: 'Group B' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('allows an unauthenticated visitor to directly edit someone already marked Going', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.endsWith('/get_avite_event')) {
+        return new Response(JSON.stringify(mockBundle), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (url.endsWith('/submit_avite_rsvp_v2')) {
+        const body = JSON.parse(String(init?.body ?? '{}'));
+        return new Response(
+          JSON.stringify({
+            id: body.p_guest_id,
+            event_id: 'evt-1',
+            name: 'Jordan Lee',
+            group_name: 'Group B',
+            status: body.p_status,
+            guest_count: body.p_guest_count,
+            plus_one_name: body.p_plus_one_name,
+            bringing: body.p_bringing,
+            bringing_other_text: body.p_bringing_other_text,
+            bringing_cash_amount: body.p_bringing_cash_amount,
+            responded_at: '2026-12-16T11:00:00Z',
+            updated_at: '2026-12-16T12:30:00Z',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      return new Response('{}', { status: 404 });
+    });
+
+    render(<AviteEventView slug="rooftop-bash" />);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Rooftop Bash' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Edit RSVP for Jordan Lee' }),
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('Jordan Lee')).toBeInTheDocument();
+    expect(
+      within(dialog).queryByText("Yes, that's me"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Maybe' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save RSVP' }));
+
+    expect(
+      await screen.findByText('Marked as Maybe. (Jordan Lee)'),
+    ).toBeInTheDocument();
   });
 });

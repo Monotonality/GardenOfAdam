@@ -62,7 +62,7 @@ export function personNode(): SchemaNode {
     .filter((item) => !item.link.startsWith('mailto:'))
     .map((item) => item.link);
 
-  const currentJob = work[0];
+  const currentJob = work.find((job) => !job.endDate) ?? work[0];
 
   const [givenName, ...familyParts] = AUTHOR_NAME.split(' ');
   const familyName = familyParts.join(' ');
@@ -87,9 +87,10 @@ export function personNode(): SchemaNode {
     email: [...CONTACT_EMAILS],
     knowsAbout: [
       'Artificial Intelligence',
+      'Business Analytics',
+      'Operations Research',
       'Data Analytics',
       'Software Engineering',
-      'Financial Research',
       'Machine Learning',
     ],
     sameAs: socialLinks,

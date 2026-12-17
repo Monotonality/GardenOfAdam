@@ -8,7 +8,8 @@ import { AUTHOR_NAME } from '@/lib/utils';
 import ThemePortrait from './ThemePortrait';
 
 export default function Footer() {
-  const currentRole = `${work[0].position} at ${work[0].name}`;
+  const currentJob = work.find((job) => !job.endDate) ?? work[0];
+  const currentRole = `${currentJob.position} at ${currentJob.name}`;
 
   return (
     <footer className="site-footer-new">

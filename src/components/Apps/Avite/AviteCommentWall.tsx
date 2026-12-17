@@ -81,9 +81,6 @@ export default function AviteCommentWall({
       <h2 id="avite-comments-heading" className="avite-section-title">
         Notes
       </h2>
-      <p className="avite-section-copy">
-        Leave a note, coordinate rides, or ask a question.
-      </p>
 
       <form className="avite-comment-form" onSubmit={handleSubmit}>
         <div>

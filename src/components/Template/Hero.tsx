@@ -18,20 +18,13 @@ export default function Hero() {
 
           <div className="hero-body">
             <p className="hero-tagline">
-              I&apos;m an Artificial Intelligence and Analytics student at the{' '}
-              <a href="https://www.utdallas.edu/" className="hero-highlight">
-                University of Texas at Dallas
-              </a>
-              , where I conduct financial research. I work at{' '}
+              I&apos;m a builder. I specialize in Artificial Intelligence,
+              Business Analytics, and Operations Research. I am Co-Founder of{' '}
               <a href="https://actriant.org" className="hero-highlight">
                 Actriant
-              </a>
-              , helping businesses identify people problems and build technical
-              solutions to solve them. Inventor and lead developer of{' '}
-              <Link href="/writing/what-is-darsvp/" className="hero-highlight">
-                daRSVP
-              </Link>{' '}
-              technology.
+              </a>{' '}
+              and am currently helping businesses automate, optimize, and
+              leverage emerging technologies.
             </p>
 
             <div className="hero-cta">

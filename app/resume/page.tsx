@@ -1,19 +1,20 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
+import Awards from '@/components/Resume/Awards';
 import Certifications from '@/components/Resume/Certifications';
 import Courses from '@/components/Resume/Courses';
 import Education from '@/components/Resume/Education';
 import Experience from '@/components/Resume/Experience';
-import References from '@/components/Resume/References';
 import ResumeNav from '@/components/Resume/ResumeNav';
 import Skills from '@/components/Resume/Skills';
 import { SchemaGraph } from '@/components/Schema';
 import PageWrapper from '@/components/Template/PageWrapper';
 import profile from '@/data/profile.json';
+import awards from '@/data/resume/awards';
 import certifications from '@/data/resume/certifications';
 import courses from '@/data/resume/courses';
 import degrees from '@/data/resume/degrees';
+import leadership from '@/data/resume/leadership';
 import { categories, skills } from '@/data/resume/skills';
 import work from '@/data/resume/work';
 import { createPageMetadata } from '@/lib/metadata';
@@ -26,7 +27,7 @@ import {
 import { AUTHOR_NAME, SITE_URL } from '@/lib/utils';
 
 const RESUME_URL = `${SCHEMA_SITE_URL}/resume/`;
-const RESUME_DESCRIPTION = `${AUTHOR_NAME}'s resume — AI & Analytics at UT Dallas, consulting at Actriant, Software Systems at Motorola Solutions, daRSVP, and Apollo.`;
+const RESUME_DESCRIPTION = `${AUTHOR_NAME}'s resume — Co-Founder of Actriant specializing in AI, Business Analytics, and Operations Research, with prior work at Motorola Solutions, Dallas Formula Racing, and Apollo.`;
 
 export const metadata: Metadata = createPageMetadata({
   title: 'Resume',
@@ -54,17 +55,6 @@ export default function ResumePage() {
       <section className="resume-page">
         <header className="resume-header">
           <h1 className="resume-title">Resume</h1>
-          <p className="resume-summary">
-            I&apos;m an Artificial Intelligence and Analytics student at the{' '}
-            <a href="https://www.utdallas.edu/">
-              University of Texas at Dallas
-            </a>
-            , where I conduct financial research. I work at{' '}
-            <a href="https://actriant.org">Actriant</a>, helping businesses
-            identify people problems and build technical solutions to solve
-            them. Inventor and lead developer of{' '}
-            <Link href="/writing/what-is-darsvp/">daRSVP</Link> technology.
-          </p>
           {/* Print-only, but real markup rather than CSS `content`, so it is
               selectable, linkable, and reads from the shared profile. The
               screen layout carries these in the footer, which print hides. */}
@@ -93,6 +83,14 @@ export default function ResumePage() {
             <Experience data={work} />
           </section>
 
+          <section id="leadership" className="resume-section">
+            <Experience data={leadership} title="Leadership" />
+          </section>
+
+          <section id="awards" className="resume-section">
+            <Awards data={awards} />
+          </section>
+
           <section id="education" className="resume-section">
             <Education data={degrees} />
           </section>
@@ -107,10 +105,6 @@ export default function ResumePage() {
 
           <section id="courses" className="resume-section">
             <Courses data={courses} />
-          </section>
-
-          <section id="references" className="resume-section">
-            <References />
           </section>
         </div>
       </section>

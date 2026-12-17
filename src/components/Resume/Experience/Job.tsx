@@ -25,7 +25,7 @@ export default function Job({ data, tier = 'primary' }: JobProps) {
       <span className="job-marker" aria-hidden="true" />
 
       <p className="daterange">
-        <time dateTime={startDate}>{dayjs(startDate).format('MMMM YYYY')}</time>
+        <time dateTime={startDate}>{dayjs(startDate).format('MMM YYYY')}</time>
         {/* The dash is decorative, so a screen reader would otherwise run the
             dates together as "March 2026 Present". */}
         <span className="daterange-sep" aria-hidden="true">
@@ -33,7 +33,7 @@ export default function Job({ data, tier = 'primary' }: JobProps) {
         </span>
         <span className="sr-only"> to </span>
         {endDate ? (
-          <time dateTime={endDate}>{dayjs(endDate).format('MMMM YYYY')}</time>
+          <time dateTime={endDate}>{dayjs(endDate).format('MMM YYYY')}</time>
         ) : (
           <span className="daterange-present">Present</span>
         )}

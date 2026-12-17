@@ -45,9 +45,6 @@ export default function GalleryPage() {
       <section className="gallery-page">
         <header className="gallery-header">
           <h1 className="page-title">Gallery</h1>
-          <p className="page-subtitle">
-            Art is a pastime for me. Here are some favorites of mine.
-          </p>
         </header>
 
         <div className="gallery-collections">

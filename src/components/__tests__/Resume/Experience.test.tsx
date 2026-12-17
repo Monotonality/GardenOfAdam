@@ -58,6 +58,40 @@ describe('Experience', () => {
     ).toBe(true);
   });
 
+  it('preserves the configured order of jobs', () => {
+    const ordered = [
+      {
+        name: 'First Entry',
+        position: 'Software Intern',
+        url: 'https://first.example',
+        startDate: '2026-05-01',
+        endDate: '2026-08-31',
+      },
+      {
+        name: 'Second Entry',
+        position: 'Researcher',
+        url: 'https://second.example',
+        startDate: '2026-06-01',
+        endDate: '2026-12-31',
+      },
+      {
+        name: 'Third Entry',
+        position: 'Co-Founder',
+        url: 'https://third.example',
+        startDate: '2026-12-01',
+      },
+    ];
+
+    render(<Experience data={ordered} />);
+
+    const headings = screen
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent);
+    expect(headings[0]).toContain('First Entry');
+    expect(headings[1]).toContain('Second Entry');
+    expect(headings[2]).toContain('Third Entry');
+  });
+
   it('handles empty jobs array', () => {
     render(<Experience data={[]} />);
 

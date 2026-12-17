@@ -5,7 +5,12 @@
 import { GARDENER_SUPABASE_KEY, GARDENER_SUPABASE_URL } from './gardener';
 
 export type RsvpStatus = 'pending' | 'going' | 'maybe' | 'not_going';
-export type BringingCategory = 'personality' | 'drinks' | 'food' | 'other';
+export type BringingCategory =
+  | 'personality'
+  | 'drinks'
+  | 'food'
+  | 'cash'
+  | 'other';
 export type ThemePreset =
   | 'neon-night'
   | 'sunset-disco'
@@ -45,11 +50,13 @@ export interface AviteGuest {
   id: string;
   event_id: string;
   name: string;
+  group_name: string | null;
   status: RsvpStatus;
   guest_count: number;
   plus_one_name: string | null;
   bringing: BringingCategory[];
   bringing_other_text: string | null;
+  bringing_cash_amount: number | null;
   responded_at: string | null;
   updated_at: string;
 }
@@ -101,6 +108,7 @@ export const BRINGING_OPTIONS: readonly BringingOptionMeta[] = [
   { id: 'personality', label: 'Personality' },
   { id: 'drinks', label: 'Drinks' },
   { id: 'food', label: 'Food' },
+  { id: 'cash', label: 'Cash' },
   { id: 'other', label: 'Other' },
 ] as const;
 
@@ -190,8 +198,9 @@ export function submitAviteRsvp(params: {
   plusOneName: string | null;
   bringing: BringingCategory[];
   bringingOtherText: string | null;
+  bringingCashAmount: number | null;
 }): Promise<AviteGuest> {
-  return callAviteRpc<AviteGuest>('submit_avite_rsvp', {
+  return callAviteRpc<AviteGuest>('submit_avite_rsvp_v2', {
     p_slug: params.slug,
     p_guest_id: params.guestId,
     p_status: params.status,
@@ -199,6 +208,7 @@ export function submitAviteRsvp(params: {
     p_plus_one_name: params.plusOneName,
     p_bringing: params.bringing,
     p_bringing_other_text: params.bringingOtherText,
+    p_bringing_cash_amount: params.bringingCashAmount,
   });
 }
 
@@ -288,16 +298,33 @@ export function hostImportGuests(
   credentials: HostAuthCredentials,
   eventId: string,
   names: string[],
+  groupName?: string | null,
 ): Promise<{
   inserted_count: number;
   skipped_count: number;
   guests: AviteGuest[];
 }> {
-  return callAviteRpc('host_avite_import_guests', {
+  return callAviteRpc('host_avite_import_guests_grouped', {
     p_master_passcode: credentials.masterPasscode ?? null,
     p_event_id: eventId,
     p_admin_secret: credentials.adminSecret ?? null,
     p_names: names,
+    p_group_name: groupName?.trim() || null,
+  });
+}
+
+export function hostSetGuestGroup(
+  credentials: HostAuthCredentials,
+  eventId: string,
+  guestId: string,
+  groupName: string | null,
+): Promise<AviteGuest> {
+  return callAviteRpc<AviteGuest>('host_avite_set_guest_group', {
+    p_master_passcode: credentials.masterPasscode ?? null,
+    p_event_id: eventId,
+    p_admin_secret: credentials.adminSecret ?? null,
+    p_guest_id: guestId,
+    p_group_name: groupName?.trim() || null,
   });
 }
 
@@ -346,19 +373,101 @@ export function filterGuests(
   return guests.filter(
     (g) =>
       g.name.toLowerCase().includes(normalized) ||
-      (g.plus_one_name?.toLowerCase().includes(normalized) ?? false),
+      (g.plus_one_name?.toLowerCase().includes(normalized) ?? false) ||
+      (g.group_name?.toLowerCase().includes(normalized) ?? false),
   );
+}
+
+export interface GuestGroupBucket {
+  key: string;
+  label: string;
+  groupName: string | null;
+  goingHeadcount: number;
+  totalGuests: number;
+  guests: AviteGuest[];
+}
+
+export function getUniqueGuestGroups(guests: AviteGuest[]): string[] {
+  const byLower = new Map<string, string>();
+  for (const guest of guests) {
+    const clean = guest.group_name?.trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (!byLower.has(key)) {
+      byLower.set(key, clean);
+    }
+  }
+  return [...byLower.values()].sort((a, b) => a.localeCompare(b));
+}
+
+export function groupGuestsByGroup(guests: AviteGuest[]): GuestGroupBucket[] {
+  const buckets = new Map<string, GuestGroupBucket>();
+
+  for (const guest of guests) {
+    const clean = guest.group_name?.trim() || null;
+    const key = clean ? clean.toLowerCase() : '__ungrouped__';
+    let bucket = buckets.get(key);
+    if (!bucket) {
+      bucket = {
+        key,
+        label: clean ?? 'Other Guests',
+        groupName: clean,
+        goingHeadcount: 0,
+        totalGuests: 0,
+        guests: [],
+      };
+      buckets.set(key, bucket);
+    }
+    bucket.guests.push(guest);
+    bucket.totalGuests += 1;
+    if (guest.status === 'going') {
+      bucket.goingHeadcount += Math.max(1, guest.guest_count || 1);
+    }
+  }
+
+  return [...buckets.values()].sort((a, b) => {
+    if (a.groupName === null && b.groupName !== null) return 1;
+    if (a.groupName !== null && b.groupName === null) return -1;
+    return a.label.localeCompare(b.label);
+  });
+}
+
+export function formatCashAmount(amount: number | null | undefined): string {
+  const num = Number(amount);
+  if (!Number.isFinite(num) || num <= 0) return '$5';
+  const rounded = Math.round(num * 100) / 100;
+  return Number.isInteger(rounded) ? `$${rounded}` : `$${rounded.toFixed(2)}`;
+}
+
+const bringingLabelMap = new Map(
+  BRINGING_OPTIONS.map((item) => [item.id, item.label]),
+);
+
+export function formatGuestBringingItem(
+  category: BringingCategory,
+  guest: Pick<AviteGuest, 'bringing_cash_amount' | 'bringing_other_text'>,
+): string {
+  const label = bringingLabelMap.get(category) ?? category;
+  if (category === 'cash') {
+    return `${label}: ${formatCashAmount(guest.bringing_cash_amount ?? 5)}`;
+  }
+  if (category === 'other' && guest.bringing_other_text?.trim()) {
+    return `${label}: ${guest.bringing_other_text.trim()}`;
+  }
+  return label;
 }
 
 export interface EventStats {
   goingHeadcount: number;
   goingGuests: number;
+  plusOnesCount: number;
   maybeHeadcount: number;
   maybeCount: number;
   notGoingCount: number;
   pendingCount: number;
   totalGuests: number;
   bringingCounts: Record<BringingCategory, number>;
+  cashTotal: number;
   otherItems: Array<{ guestName: string; text: string }>;
 }
 
@@ -367,24 +476,30 @@ export function computeEventStats(guests: AviteGuest[]): EventStats {
     personality: 0,
     drinks: 0,
     food: 0,
+    cash: 0,
     other: 0,
   };
   const otherItems: Array<{ guestName: string; text: string }> = [];
 
   let goingHeadcount = 0;
   let goingGuests = 0;
+  let plusOnesCount = 0;
   let maybeHeadcount = 0;
   let maybeCount = 0;
   let notGoingCount = 0;
   let pendingCount = 0;
+  let cashTotal = 0;
 
   for (const guest of guests) {
+    const count = Math.max(1, guest.guest_count || 1);
     if (guest.status === 'going') {
       goingGuests += 1;
-      goingHeadcount += Math.max(1, guest.guest_count || 1);
+      goingHeadcount += count;
+      plusOnesCount += count - 1;
     } else if (guest.status === 'maybe') {
       maybeCount += 1;
-      maybeHeadcount += Math.max(1, guest.guest_count || 1);
+      maybeHeadcount += count;
+      plusOnesCount += count - 1;
     } else if (guest.status === 'not_going') {
       notGoingCount += 1;
     } else {
@@ -395,6 +510,12 @@ export function computeEventStats(guests: AviteGuest[]): EventStats {
       for (const item of guest.bringing || []) {
         if (item in bringingCounts) {
           bringingCounts[item] += 1;
+        }
+      }
+      if (guest.bringing?.includes('cash')) {
+        const amt = Number(guest.bringing_cash_amount ?? 5);
+        if (Number.isFinite(amt) && amt > 0) {
+          cashTotal += amt;
         }
       }
       if (
@@ -412,14 +533,66 @@ export function computeEventStats(guests: AviteGuest[]): EventStats {
   return {
     goingHeadcount,
     goingGuests,
+    plusOnesCount,
     maybeHeadcount,
     maybeCount,
     notGoingCount,
     pendingCount,
     totalGuests: guests.length,
     bringingCounts,
+    cashTotal: Math.round(cashTotal * 100) / 100,
     otherItems,
   };
+}
+
+export type PieSegmentKey = 'going' | 'plus_ones' | 'maybe' | 'not_going';
+
+export interface RsvpPieSegment {
+  key: PieSegmentKey;
+  label: string;
+  count: number;
+  share: number;
+  color: string;
+}
+
+export function buildRsvpPieSegments(stats: EventStats): RsvpPieSegment[] {
+  const raw: Array<{
+    key: PieSegmentKey;
+    label: string;
+    count: number;
+    color: string;
+  }> = [
+    {
+      key: 'going',
+      label: 'Going',
+      count: stats.goingGuests,
+      color: 'var(--color-signal-mark)',
+    },
+    {
+      key: 'plus_ones',
+      label: 'Plus Ones',
+      count: stats.plusOnesCount,
+      color: 'var(--color-accent)',
+    },
+    {
+      key: 'maybe',
+      label: 'Maybe',
+      count: stats.maybeCount,
+      color: 'color-mix(in srgb, var(--color-accent) 42%, var(--color-bg))',
+    },
+    {
+      key: 'not_going',
+      label: 'Not Going',
+      count: stats.notGoingCount,
+      color: 'var(--color-fg-bold)',
+    },
+  ];
+
+  const total = raw.reduce((sum, item) => sum + item.count, 0);
+  return raw.map((item) => ({
+    ...item,
+    share: total > 0 ? item.count / total : 0,
+  }));
 }
 
 export function parseGuestNamesInput(raw: string): string[] {
@@ -455,6 +628,116 @@ export function isSafeHttpUrl(url: string | null | undefined): boolean {
   } catch {
     return false;
   }
+}
+
+export interface CountdownReading {
+  label: 'Countdown' | 'Status';
+  text: string;
+  isLive: boolean;
+}
+
+export function formatCountdown(
+  startsAt: string,
+  endsAt: string | null,
+  nowMs: number,
+  includeSeconds = true,
+): CountdownReading {
+  const startMs = new Date(startsAt).getTime();
+  if (Number.isNaN(startMs)) {
+    return { label: 'Status', text: 'Scheduled', isLive: false };
+  }
+
+  const endMs = endsAt
+    ? new Date(endsAt).getTime()
+    : startMs + 12 * 60 * 60 * 1000;
+
+  if (nowMs >= startMs) {
+    if (!Number.isNaN(endMs) && nowMs > endMs) {
+      return { label: 'Status', text: 'Ended', isLive: false };
+    }
+    return { label: 'Status', text: 'Happening now', isLive: true };
+  }
+
+  const totalSeconds = Math.max(0, Math.floor((startMs - nowMs) / 1000));
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const parts: string[] = [];
+  if (days > 0) parts.push(`${days}d`);
+  if (days > 0 || hours > 0) parts.push(`${pad(hours)}h`);
+  parts.push(`${pad(minutes)}m`);
+  if (includeSeconds) parts.push(`${pad(seconds)}s`);
+
+  return {
+    label: 'Countdown',
+    text: parts.join(' '),
+    isLive: true,
+  };
+}
+
+export function formatPartsInTimezone(
+  iso: string | null | undefined,
+  timezone: string,
+): { date: string; time: string } {
+  if (!iso) return { date: '', time: '' };
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return { date: '', time: '' };
+
+  const safeTz = timezone || 'America/Chicago';
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: safeTz,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(d);
+
+    const get = (type: Intl.DateTimeFormatPartTypes) =>
+      parts.find((p) => p.type === type)?.value ?? '';
+    const hour = get('hour') === '24' ? '00' : get('hour');
+    return {
+      date: `${get('year')}-${get('month')}-${get('day')}`,
+      time: `${hour}:${get('minute')}`,
+    };
+  } catch {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return {
+      date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+      time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+    };
+  }
+}
+
+export function zonedDateTimeToIso(
+  dateStr: string,
+  timeStr: string,
+  timezone: string,
+): string {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const [hh, mm] = (timeStr || '00:00').split(':').map(Number);
+  const utcGuess = Date.UTC(y, m - 1, d, hh, mm, 0, 0);
+
+  let resolved = utcGuess;
+  for (let i = 0; i < 2; i += 1) {
+    const observed = formatPartsInTimezone(
+      new Date(resolved).toISOString(),
+      timezone,
+    );
+    const [oy, om, od] = observed.date.split('-').map(Number);
+    const [oh, omin] = observed.time.split(':').map(Number);
+    const observedAsUtc = Date.UTC(oy, om - 1, od, oh, omin, 0, 0);
+    const diff = utcGuess - observedAsUtc;
+    if (diff === 0) break;
+    resolved += diff;
+  }
+
+  return new Date(resolved).toISOString();
 }
 
 export function formatEventDateRange(
@@ -508,11 +791,27 @@ export function formatEventDateRange(
   }
 
   try {
+    const startParts = formatPartsInTimezone(startsAt, safeTz);
+    const endParts = formatPartsInTimezone(endsAt, safeTz);
     const endTime = new Intl.DateTimeFormat('en-US', {
       hour: 'numeric',
       minute: '2-digit',
       timeZone: safeTz,
     }).format(end);
+
+    if (startParts.date && endParts.date && startParts.date !== endParts.date) {
+      const endDateLabel = new Intl.DateTimeFormat('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        timeZone: safeTz,
+      }).format(end);
+      return {
+        dateLabel,
+        timeLabel: `${startTime} – ${endDateLabel} ${endTime}`,
+      };
+    }
+
     return { dateLabel, timeLabel: `${startTime} – ${endTime}` };
   } catch {
     return { dateLabel, timeLabel: startTime };
@@ -599,20 +898,26 @@ function escapeCsvCell(value: string): string {
 export function buildGuestsCsv(guests: AviteGuest[]): string {
   const header = [
     'Name',
+    'Group',
     'Status',
     'Headcount',
     'Plus One',
     'Bringing',
+    'Cash Amount',
     'Other Details',
     'Updated At',
   ];
 
   const rows = guests.map((guest) => [
     guest.name,
+    guest.group_name ?? '',
     STATUS_LABELS[guest.status],
     String(guest.status === 'not_going' ? 0 : guest.guest_count),
     guest.plus_one_name ?? '',
     (guest.bringing || []).join('; '),
+    guest.bringing?.includes('cash')
+      ? String(guest.bringing_cash_amount ?? 5)
+      : '',
     guest.bringing_other_text ?? '',
     guest.updated_at,
   ]);

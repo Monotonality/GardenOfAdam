@@ -102,11 +102,6 @@
     font-size: 22pt;
   }
 
-  .resume-summary {
-    font-size: 10pt;
-    max-width: none;
-  }
-
   .resume-content {
     gap: 1.5rem;
     padding-top: 1rem;
@@ -114,6 +109,7 @@
 
   /* Keep a role and its bullets on one page wherever the page allows. */
   .jobs-container,
+  .award-container,
   .degree-container,
   .certification-container,
   .about-section--log li,
@@ -164,23 +160,20 @@
     display: inline;
   }
 
-  .jobs-container--lead header h3 {
-    font-size: 14pt;
-  }
-
-  .jobs-container header h3 {
+  .jobs-container header h3,
+  .award-container header h3 {
     font-size: 12pt;
     margin-bottom: 0.35rem;
   }
 
-  .jobs-container .points li {
+  .jobs-container .points li,
+  .award-container .points li {
     font-size: 9.5pt;
     margin-bottom: 0.25rem;
   }
 
-  .summary,
-  .jobs-container--lead .summary {
-    font-size: 10pt;
+  .summary {
+    font-size: 9.5pt;
   }
 
   .stat-table-value {

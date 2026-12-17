@@ -12,7 +12,7 @@ import { getWritingItems } from '@/lib/writing';
 
 const HOME_TITLE = `${AUTHOR_NAME}: Data & AI`;
 const HOME_DESCRIPTION =
-  'Adam Torres is an AI & Analytics student at UT Dallas, consultant at Actriant, and creator of daRSVP—building software, research, and tools.';
+  'Adam Torres is a builder specializing in Artificial Intelligence, Business Analytics, and Operations Research, and Co-Founder of Actriant.';
 
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },

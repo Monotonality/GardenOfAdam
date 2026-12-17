@@ -30,15 +30,6 @@
   color: var(--color-accent);
 }
 
-.gallery-collection-kicker {
-  margin: 0 0 0.35rem;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--color-fg-light);
-}
-
 .gallery-collections {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

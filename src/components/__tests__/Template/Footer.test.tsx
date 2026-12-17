@@ -15,7 +15,9 @@ describe('Footer', () => {
     render(<Footer />);
 
     expect(screen.getByText('Adam Torres')).toBeInTheDocument();
-    expect(screen.getByText('Consulting at Actriant')).toBeInTheDocument();
+    expect(
+      screen.getByText('Co-Founder at Actriant Solutions'),
+    ).toBeInTheDocument();
   });
 
   it('does not introduce unrelated headings into the page outline', () => {

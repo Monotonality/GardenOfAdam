@@ -35,6 +35,19 @@ describe('Education', () => {
     expect(screen.getByText('B.S. Computer Science')).toBeInTheDocument();
   });
 
+  it('renders degrees in reverse chronological order', () => {
+    const unsorted = [mockDegrees[1], mockDegrees[0]];
+    render(<Education data={unsorted} />);
+
+    const headings = screen
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent);
+    expect(headings).toEqual([
+      'M.S. Computer Science',
+      'B.S. Computer Science',
+    ]);
+  });
+
   it('renders school links', () => {
     render(<Education data={mockDegrees} />);
 

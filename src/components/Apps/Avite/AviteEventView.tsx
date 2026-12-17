@@ -12,14 +12,18 @@ import {
   buildIcsContent,
   computeEventStats,
   filterGuests,
+  formatCashAmount,
   formatEventDateRange,
   getAviteEvent,
   getInviteUrl,
+  groupGuestsByGroup,
   isSafeHttpUrl,
   STATUS_LABELS,
 } from '@/lib/avite';
 import AviteCommentWall from './AviteCommentWall';
+import AviteCountdown from './AviteCountdown';
 import AviteGuestRoster from './AviteGuestRoster';
+import AvitePieChart from './AvitePieChart';
 import AviteRsvpModal from './AviteRsvpModal';
 
 interface AviteEventViewProps {
@@ -38,6 +42,13 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
   const [selfGuestId, setSelfGuestId] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.title = `Avite: ${slug}`;
+    return () => {
+      document.title = 'Avite';
+    };
+  }, [slug]);
 
   useEffect(() => {
     try {
@@ -84,6 +95,16 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
   const filteredGuests = useMemo(
     () => filterGuests(bundle?.guests ?? [], searchQuery),
     [bundle?.guests, searchQuery],
+  );
+
+  const hasGroups = useMemo(
+    () => (bundle?.guests ?? []).some((g) => Boolean(g.group_name?.trim())),
+    [bundle?.guests],
+  );
+
+  const groupedLookup = useMemo(
+    () => (hasGroups ? groupGuestsByGroup(filteredGuests) : []),
+    [filteredGuests, hasGroups],
   );
 
   const selfGuest = useMemo(
@@ -198,6 +219,29 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
     );
   }
 
+  const renderGuestTile = (guest: AviteGuest) => {
+    const isSelf = guest.id === selfGuestId;
+    return (
+      <div key={guest.id} role="listitem">
+        <button
+          type="button"
+          className={`avite-guest-tile ${isSelf ? 'is-self' : ''}`}
+          onClick={() => setSelectedGuest(guest)}
+        >
+          <span className="avite-guest-tile-name">
+            {guest.name}
+            {isSelf && <span className="avite-tag avite-tag--you">You</span>}
+          </span>
+          <span
+            className={`avite-status-label avite-status-label--${guest.status}`}
+          >
+            {STATUS_LABELS[guest.status]}
+          </span>
+        </button>
+      </div>
+    );
+  };
+
   const { event, guests, comments } = bundle;
   const { dateLabel, timeLabel } = formatEventDateRange(
     event.starts_at,
@@ -238,9 +282,6 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
       )}
 
       <header className="avite-event-header">
-        <p className="avite-kicker">
-          AVITE · HOSTED BY {event.host_name.toUpperCase()}
-        </p>
         <h1 className="page-title avite-event-title">{event.title}</h1>
 
         <dl className="avite-details-grid">
@@ -251,6 +292,8 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
               <span>{timeLabel}</span>
             </dd>
           </div>
+
+          <AviteCountdown startsAt={event.starts_at} endsAt={event.ends_at} />
 
           {event.location_name && (
             <div className="avite-detail-cell">
@@ -300,28 +343,31 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
         </div>
       </header>
 
-      <section className="avite-kpi-strip" aria-label="RSVP headcount">
-        <div className="avite-kpi-cell">
-          <span className="avite-kpi-label">
-            <span className="avite-status-dot avite-status-dot--going" />
-            Going
-          </span>
-          <span className="avite-kpi-value avite-kpi-value--signal">
-            {stats.goingHeadcount}
-          </span>
+      <section className="avite-overview-strip" aria-label="RSVP headcount">
+        <div className="avite-kpi-strip">
+          <div className="avite-kpi-cell">
+            <span className="avite-kpi-label">
+              <span className="avite-status-dot avite-status-dot--going" />
+              Going
+            </span>
+            <span className="avite-kpi-value avite-kpi-value--signal">
+              {stats.goingHeadcount}
+            </span>
+          </div>
+          <div className="avite-kpi-cell">
+            <span className="avite-kpi-label">Maybe</span>
+            <span className="avite-kpi-value">{stats.maybeCount}</span>
+          </div>
+          <div className="avite-kpi-cell">
+            <span className="avite-kpi-label">Can&apos;t Go</span>
+            <span className="avite-kpi-value">{stats.notGoingCount}</span>
+          </div>
+          <div className="avite-kpi-cell">
+            <span className="avite-kpi-label">Invited</span>
+            <span className="avite-kpi-value">{stats.pendingCount}</span>
+          </div>
         </div>
-        <div className="avite-kpi-cell">
-          <span className="avite-kpi-label">Maybe</span>
-          <span className="avite-kpi-value">{stats.maybeCount}</span>
-        </div>
-        <div className="avite-kpi-cell">
-          <span className="avite-kpi-label">Can&apos;t Go</span>
-          <span className="avite-kpi-value">{stats.notGoingCount}</span>
-        </div>
-        <div className="avite-kpi-cell">
-          <span className="avite-kpi-label">Invited</span>
-          <span className="avite-kpi-value">{stats.pendingCount}</span>
-        </div>
+        <AvitePieChart stats={stats} />
       </section>
 
       <div className="avite-layout-grid">
@@ -331,14 +377,9 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
             aria-labelledby="avite-lookup-heading"
           >
             <div className="avite-panel-header">
-              <div>
-                <h2 id="avite-lookup-heading" className="avite-section-title">
-                  Find Your Name &amp; RSVP
-                </h2>
-                <p className="avite-section-copy">
-                  Select your name below to respond—no verification code needed.
-                </p>
-              </div>
+              <h2 id="avite-lookup-heading" className="avite-section-title">
+                Find Your Name &amp; RSVP
+              </h2>
               {selfGuest && (
                 <button
                   type="button"
@@ -373,34 +414,32 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
                 No name matching &ldquo;{searchQuery}&rdquo;. Try your first or
                 last name, or ask {event.host_name}.
               </p>
+            ) : hasGroups ? (
+              <div className="avite-lookup-groups">
+                {groupedLookup.map((bucket) => (
+                  <section
+                    key={bucket.key}
+                    className="avite-lookup-group"
+                    aria-label={bucket.label}
+                  >
+                    <header className="avite-group-header">
+                      <h3 className="avite-group-title">{bucket.label}</h3>
+                      <span className="avite-mono-meta">
+                        {bucket.totalGuests} listed
+                      </span>
+                    </header>
+                    <div
+                      className="avite-guest-picker avite-guest-picker--grouped"
+                      role="list"
+                    >
+                      {bucket.guests.map(renderGuestTile)}
+                    </div>
+                  </section>
+                ))}
+              </div>
             ) : (
               <div className="avite-guest-picker" role="list">
-                {filteredGuests.map((guest) => {
-                  const isSelf = guest.id === selfGuestId;
-                  return (
-                    <div key={guest.id} role="listitem">
-                      <button
-                        type="button"
-                        className={`avite-guest-tile ${isSelf ? 'is-self' : ''}`}
-                        onClick={() => setSelectedGuest(guest)}
-                      >
-                        <span className="avite-guest-tile-name">
-                          {guest.name}
-                          {isSelf && (
-                            <span className="avite-tag avite-tag--you">
-                              You
-                            </span>
-                          )}
-                        </span>
-                        <span
-                          className={`avite-status-label avite-status-label--${guest.status}`}
-                        >
-                          {STATUS_LABELS[guest.status]}
-                        </span>
-                      </button>
-                    </div>
-                  );
-                })}
+                {filteredGuests.map(renderGuestTile)}
               </div>
             )}
           </section>
@@ -423,14 +462,15 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
             >
               What&apos;s Coming
             </h2>
-            <p className="avite-section-copy">
-              Tally from guests marked Going or Maybe.
-            </p>
             <div className="avite-tally-list">
               {BRINGING_OPTIONS.map((item) => (
                 <div key={item.id} className="avite-tally-row">
                   <span>{item.label}</span>
-                  <strong>{stats.bringingCounts[item.id]}</strong>
+                  <strong>
+                    {item.id === 'cash' && stats.cashTotal > 0
+                      ? `${stats.bringingCounts[item.id]} (${formatCashAmount(stats.cashTotal)})`
+                      : stats.bringingCounts[item.id]}
+                  </strong>
                 </div>
               ))}
             </div>
