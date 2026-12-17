@@ -77,7 +77,6 @@ export default async function GalleryCollectionPage({
           <p className="gallery-back">
             <Link href="/gallery/">← Gallery</Link>
           </p>
-          <p className="gallery-collection-kicker">{collection.medium}</p>
           <h1 className="page-title">{collection.title}</h1>
           <p className="page-subtitle">{collection.description}</p>
         </header>
