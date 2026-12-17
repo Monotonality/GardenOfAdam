@@ -155,7 +155,9 @@ describe('page metadata', () => {
     );
   });
 
-  it('sets noindex and nofollow on Avite pages', () => {
+  it('sets noindex, nofollow, and standalone tab titles on Avite pages', () => {
+    expect(aviteMetadata.title).toEqual({ absolute: 'Avite' });
+    expect(aviteHostMetadata.title).toEqual({ absolute: 'Avite: Host' });
     expect(aviteMetadata.robots).toEqual({ index: false, follow: false });
     expect(aviteHostMetadata.robots).toEqual({ index: false, follow: false });
   });

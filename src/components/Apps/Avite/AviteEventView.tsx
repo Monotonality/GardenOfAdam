@@ -43,6 +43,13 @@ export default function AviteEventView({ slug }: AviteEventViewProps) {
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
 
   useEffect(() => {
+    document.title = `Avite: ${slug}`;
+    return () => {
+      document.title = 'Avite';
+    };
+  }, [slug]);
+
+  useEffect(() => {
     try {
       const saved = window.localStorage.getItem(
         `${SELF_STORAGE_PREFIX}${slug}`,

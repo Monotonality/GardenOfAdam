@@ -14,6 +14,9 @@ export const metadata: Metadata = {
     description: AVITE_HOST_DESCRIPTION,
     path: '/apps/avite/host/',
   }),
+  title: {
+    absolute: 'Avite: Host',
+  },
   robots: {
     index: false,
     follow: false,

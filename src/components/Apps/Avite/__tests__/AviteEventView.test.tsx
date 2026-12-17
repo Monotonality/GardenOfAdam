@@ -147,6 +147,7 @@ describe('Avite event and directory views', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Rooftop Bash' }),
     ).toBeInTheDocument();
+    expect(document.title).toBe('Avite: rooftop-bash');
     expect(screen.queryByText(/AVITE · HOSTED BY/i)).not.toBeInTheDocument();
     expect(screen.getByText('Countdown')).toBeInTheDocument();
 

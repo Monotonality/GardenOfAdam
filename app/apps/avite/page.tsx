@@ -10,10 +10,13 @@ const AVITE_DESCRIPTION =
 
 export const metadata: Metadata = {
   ...createPageMetadata({
-    title: 'Avite — Adam Invites',
+    title: 'Avite',
     description: AVITE_DESCRIPTION,
     path: '/apps/avite/',
   }),
+  title: {
+    absolute: 'Avite',
+  },
   robots: {
     index: false,
     follow: false,
