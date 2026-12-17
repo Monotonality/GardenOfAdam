@@ -152,9 +152,10 @@ describe('Avite event and directory views', () => {
     expect(screen.getByText('Countdown')).toBeInTheDocument();
     expect(
       screen.getByRole('img', {
-        name: "Pie chart of going, +1's, maybe, and not going",
+        name: 'Pie chart of going, plus ones, maybe, and not going',
       }),
     ).toBeInTheDocument();
+    expect(screen.getByText('Plus Ones')).toBeInTheDocument();
 
     const lookupSection = screen.getByRole('region', {
       name: 'Find Your Name & RSVP',

@@ -45,7 +45,7 @@ export default function AvitePieChart({ stats }: AvitePieChartProps) {
         className="avite-pie-svg"
         viewBox="0 0 100 100"
         role="img"
-        aria-label="Pie chart of going, +1's, maybe, and not going"
+        aria-label="Pie chart of going, plus ones, maybe, and not going"
       >
         {total === 0 ? (
           <circle
@@ -90,7 +90,6 @@ export default function AvitePieChart({ stats }: AvitePieChartProps) {
               />
               <span>{seg.label}</span>
             </span>
-            <strong>{seg.count}</strong>
           </li>
         ))}
       </ul>

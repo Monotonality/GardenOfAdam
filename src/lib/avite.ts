@@ -570,7 +570,7 @@ export function buildRsvpPieSegments(stats: EventStats): RsvpPieSegment[] {
     },
     {
       key: 'plus_ones',
-      label: "+1's",
+      label: 'Plus Ones',
       count: stats.plusOnesCount,
       color: 'var(--color-accent)',
     },

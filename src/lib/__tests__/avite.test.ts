@@ -249,7 +249,7 @@ describe('avite utilities', () => {
       })),
     ).toEqual([
       { key: 'going', label: 'Going', count: 1 },
-      { key: 'plus_ones', label: "+1's", count: 1 },
+      { key: 'plus_ones', label: 'Plus Ones', count: 1 },
       { key: 'maybe', label: 'Maybe', count: 1 },
       { key: 'not_going', label: 'Not Going', count: 1 },
     ]);
