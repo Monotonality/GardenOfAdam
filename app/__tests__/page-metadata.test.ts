@@ -4,6 +4,8 @@ import profile from '@/data/profile.json';
 import { getPostSlugs } from '@/lib/posts';
 import { AUTHOR_NAME, SHARE_IMAGE_PATH, SITE_URL } from '@/lib/utils';
 import { metadata as aboutMetadata } from '../about/page';
+import { metadata as aviteHostMetadata } from '../apps/avite/host/page';
+import { metadata as aviteMetadata } from '../apps/avite/page';
 import { metadata as gardenerMetadata } from '../apps/gardener/page';
 import { metadata as appsMetadata } from '../apps/page';
 import { metadata as contactMetadata } from '../contact/page';
@@ -151,5 +153,10 @@ describe('page metadata', () => {
     expect(writingMetadata.alternates?.types?.['application/rss+xml']).toBe(
       '/feed.xml',
     );
+  });
+
+  it('sets noindex and nofollow on Avite pages', () => {
+    expect(aviteMetadata.robots).toEqual({ index: false, follow: false });
+    expect(aviteHostMetadata.robots).toEqual({ index: false, follow: false });
   });
 });

@@ -13,9 +13,12 @@ describe('apps page', () => {
       screen.getByRole('heading', { level: 1, name: 'Apps' }),
     ).toBeInTheDocument();
 
+    const aviteLink = screen.getByRole('link', { name: 'Avite' });
+    expect(aviteLink).toHaveAttribute('href', '/apps/avite');
+
     const gardenerLink = screen.getByRole('link', { name: 'Gardener' });
     expect(gardenerLink).toHaveAttribute('href', '/apps/gardener');
-    expect(screen.getByText('Live')).toBeInTheDocument();
+    expect(screen.getAllByText('Live').length).toBeGreaterThanOrEqual(1);
   });
 
   it('renders an empty state when passed zero apps', () => {
